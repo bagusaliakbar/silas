@@ -4,9 +4,9 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import SignaturePadModal from '@/Components/SignaturePadModal.vue';
 import Modal from '@/Components/Modal.vue';
-import * as pdfjsLib from 'pdfjs-dist';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.js?v=6.4.299';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.js?v=6.4.299-legacy';
 
 const props = defineProps({
     document: Object,
