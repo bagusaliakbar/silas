@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import MailDispatch3D from '@/Components/MailDispatch3D.vue';
 import { Head, Link } from '@inertiajs/vue3';
@@ -12,6 +13,25 @@ const props = defineProps({
     recentLetters: Array,
     recentDocuments: Array,
     activeSigners: Array,
+    analytics: {
+        type: Object,
+        default: () => ({
+            monthlyTrend: [],
+            topLetterTypes: [],
+            sla: { sample_count: 0, avg_label: '-', under_24h_percent: 100 },
+        }),
+    },
+});
+
+const maxMonthlyCount = computed(() => {
+    const items = props.analytics?.monthlyTrend || [];
+    const peak = Math.max(1, ...items.map((m) => Math.max(m.outgoing || 0, m.incoming || 0)));
+    return peak;
+});
+
+const maxTopTypeCount = computed(() => {
+    const items = props.analytics?.topLetterTypes || [];
+    return Math.max(1, ...items.map((t) => t.total || 0));
 });
 
 const formatDate = (dateStr) => {
@@ -71,20 +91,40 @@ const getStatusBadge = (status) => {
                                 </p>
 
                                 <!-- Quick Actions in Hero -->
-                                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-4">
+                                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-4">
                                     <Link
-                                        :href="route('letters.create')"
-                                        class="inline-flex items-center justify-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/40 transition hover:scale-[1.02] active:scale-[0.98]"
+                                        :href="route('letters.live-studio')"
+                                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:px-4.5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/40 transition hover:scale-[1.02] active:scale-[0.98]"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                                         </svg>
-                                        <span>Buat Surat Baru</span>
+                                        <span>Live Studio Surat</span>
+                                    </Link>
+
+                                    <Link
+                                        :href="route('letters.sk-studio')"
+                                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-indigo-100 bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/30 backdrop-blur-md transition hover:scale-[1.02] active:scale-[0.98]"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        <span>SK Studio</span>
+                                    </Link>
+
+                                    <Link
+                                        :href="route('letters.mou-studio')"
+                                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-teal-100 bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/30 backdrop-blur-md transition hover:scale-[1.02] active:scale-[0.98]"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                        <span>MoU Studio</span>
                                     </Link>
 
                                     <Link
                                         :href="route('documents.create')"
-                                        class="inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-blue-100 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition hover:scale-[1.02] active:scale-[0.98]"
+                                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-blue-100 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition hover:scale-[1.02] active:scale-[0.98]"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -106,7 +146,7 @@ const getStatusBadge = (status) => {
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- Stat 1: Permohonan Surat Pending -->
                     <Link
-                        :href="route('letters.index')"
+                        :href="route('letters.index', { status: 'submitted' })"
                         class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-400 dark:hover:border-amber-500/50 transition group"
                     >
                         <div class="flex items-center justify-between mb-3">
@@ -137,7 +177,7 @@ const getStatusBadge = (status) => {
 
                     <!-- Stat 2: Surat Sah Diterbitkan -->
                     <Link
-                        :href="route('letters.index')"
+                        :href="route('letters.index', { status: 'signed' })"
                         class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 dark:hover:border-emerald-500/50 transition group"
                     >
                         <div class="flex items-center justify-between mb-3">
@@ -218,6 +258,125 @@ const getStatusBadge = (status) => {
                             {{ certificateStats.default?.name || 'Sertifikat Default Tersedia' }}
                         </p>
                     </Link>
+                </div>
+
+                <!-- ANALYTICS ROW: 6-MONTH VOLUME TREND + TOP TYPES & SLA -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 6-Month Volume Bar Chart -->
+                    <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                                    Tren Volume Persuratan (6 Bulan Terakhir)
+                                </h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    Perbandingan Surat Keluar vs Surat Masuk per bulan
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] font-semibold">
+                                <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
+                                    Surat Keluar
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>
+                                    Surat Masuk
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-6 gap-2 sm:gap-4 items-end h-44 pt-4 px-1 border-b border-slate-100 dark:border-slate-800">
+                            <div
+                                v-for="m in analytics.monthlyTrend"
+                                :key="m.key"
+                                class="flex flex-col items-center h-full justify-end group"
+                            >
+                                <div class="flex items-end justify-center gap-1 sm:gap-1.5 w-full h-32">
+                                    <!-- Outgoing bar -->
+                                    <div class="flex flex-col items-center justify-end h-full w-4 sm:w-6">
+                                        <span class="text-[10px] font-bold text-blue-600 dark:text-blue-400 mb-1 opacity-80 group-hover:opacity-100">
+                                            {{ m.outgoing }}
+                                        </span>
+                                        <div
+                                            class="w-full rounded-t-lg bg-gradient-to-t from-blue-600 to-indigo-500 transition-all duration-300 group-hover:brightness-110"
+                                            :style="{ height: `${Math.max(m.outgoing > 0 ? 12 : 4, Math.round((m.outgoing / maxMonthlyCount) * 100))}%` }"
+                                            :title="`${m.label} — Surat Keluar: ${m.outgoing}`"
+                                        ></div>
+                                    </div>
+                                    <!-- Incoming bar -->
+                                    <div class="flex flex-col items-center justify-end h-full w-4 sm:w-6">
+                                        <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mb-1 opacity-80 group-hover:opacity-100">
+                                            {{ m.incoming }}
+                                        </span>
+                                        <div
+                                            class="w-full rounded-t-lg bg-gradient-to-t from-emerald-600 to-teal-400 transition-all duration-300 group-hover:brightness-110"
+                                            :style="{ height: `${Math.max(m.incoming > 0 ? 12 : 4, Math.round((m.incoming / maxMonthlyCount) * 100))}%` }"
+                                            :title="`${m.label} — Surat Masuk: ${m.incoming}`"
+                                        ></div>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-2">
+                                    {{ m.short }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top 5 Letter Types & SLA Metric -->
+                    <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                                    Top Jenis Surat Populer
+                                </h3>
+                                <a
+                                    :href="route('letters.export')"
+                                    class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                                >
+                                    Unduh Agenda &darr;
+                                </a>
+                            </div>
+
+                            <div v-if="analytics.topLetterTypes && analytics.topLetterTypes.length > 0" class="space-y-3">
+                                <div v-for="t in analytics.topLetterTypes" :key="t.id" class="space-y-1">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">
+                                            {{ t.name }}
+                                        </span>
+                                        <span class="font-bold text-slate-900 dark:text-white shrink-0">
+                                            {{ t.total }}
+                                        </span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                        <div
+                                            class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500"
+                                            :style="{ width: `${Math.max(8, Math.round((t.total / maxTopTypeCount) * 100))}%` }"
+                                        ></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p v-else class="text-xs text-slate-400 py-4 text-center">
+                                Belum ada data pengajuan surat.
+                            </p>
+                        </div>
+
+                        <!-- SLA Summary Strip -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    Rata-rata Kecepatan TTE (SLA)
+                                </div>
+                                <div class="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+                                    {{ analytics.sla?.avg_label || '-' }}
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                                    {{ analytics.sla?.under_24h_percent ?? 100 }}% &lt; 24 Jam
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- MAIN WORKSPACE: 2 COLUMNS (8 COLS LEFT, 4 COLS RIGHT) -->

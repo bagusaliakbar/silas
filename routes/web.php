@@ -5,6 +5,7 @@ use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentSigningController;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\IncomingLetterController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LetterTemplateController;
@@ -14,10 +15,12 @@ use App\Http\Controllers\MouStudioController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Settings\ArchiveCategoryController;
+use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\CourseController;
 use App\Http\Controllers\Settings\LecturerController;
 use App\Http\Controllers\Settings\LetterClassificationController;
 use App\Http\Controllers\Settings\SigningOfficialController;
+use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\SignatureFieldController;
 use App\Http\Controllers\SkStudioController;
 use App\Http\Controllers\VerificationController;
@@ -40,6 +43,7 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/global-search', GlobalSearchController::class)->name('global-search');
 
     // Mahasiswa Dedicated Portal
     Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
@@ -56,6 +60,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Surat Masuk (Arsip Surat Eksternal / Masuk ke Fakultas)
     Route::get('/incoming-letters', [IncomingLetterController::class, 'index'])->name('incoming-letters.index');
+    Route::get('/incoming-letters/export', [IncomingLetterController::class, 'export'])->name('incoming-letters.export');
     Route::post('/incoming-letters', [IncomingLetterController::class, 'store'])->name('incoming-letters.store');
     Route::put('/incoming-letters/{incomingLetter}', [IncomingLetterController::class, 'update'])->name('incoming-letters.update');
     Route::delete('/incoming-letters/{incomingLetter}', [IncomingLetterController::class, 'destroy'])->name('incoming-letters.destroy');
@@ -63,6 +68,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Pusat Arsip (Surat Masuk, Surat Keluar & Google Form / Google Drive)
     Route::get('/archives', [ArchiveController::class, 'index'])->name('archives.index');
+    Route::get('/archives/export', [ArchiveController::class, 'export'])->name('archives.export');
     Route::post('/archives', [ArchiveController::class, 'store'])->name('archives.store');
     Route::post('/archives/outgoing/{letter}', [ArchiveController::class, 'archiveOutgoingLetter'])->name('archives.outgoing');
     Route::post('/archives/incoming/{incomingLetter}', [ArchiveController::class, 'archiveIncomingLetter'])->name('archives.incoming');
@@ -72,6 +78,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Academic Letter Requests (Layanan Persuratan Mahasiswa Fasilkom)
     Route::get('/letters', [LetterController::class, 'index'])->name('letters.index');
+    Route::get('/letters/export', [LetterController::class, 'export'])->name('letters.export');
+    Route::post('/letters/bulk-sign', [LetterController::class, 'bulkSign'])->name('letters.bulk-sign');
+    Route::patch('/letters/bulk-toggle-download', [LetterController::class, 'bulkToggleDownload'])->name('letters.bulk-toggle-download');
     Route::get('/letters/create', [LetterController::class, 'create'])->name('letters.create');
 
     // Live Letter Studio (Pembuatan Surat Interaktif & Live Preview Khusus Admin)
@@ -179,6 +188,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/archive-categories', [ArchiveCategoryController::class, 'store'])->name('archive-categories.store');
         Route::put('/archive-categories/{archiveCategory}', [ArchiveCategoryController::class, 'update'])->name('archive-categories.update');
         Route::delete('/archive-categories/{archiveCategory}', [ArchiveCategoryController::class, 'destroy'])->name('archive-categories.destroy');
+
+        // Kelola Pengguna & Akun (Admin, Pejabat, Mahasiswa)
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+        // Log Audit Keamanan & TTE
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 
     // Notifications

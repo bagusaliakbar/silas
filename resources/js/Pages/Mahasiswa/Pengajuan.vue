@@ -1,7 +1,10 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { useToast } from '@/Composables/useToast';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
+
+const toast = useToast();
 
 const props = defineProps({
     letterTypes: Array,
@@ -437,7 +440,7 @@ const goToStep = (step) => {
 
 const submit = () => {
     if (!declarationAgreed.value) {
-        alert('Silakan centang pernyataan keabsahan data terlebih dahulu.');
+        toast.error('Silakan centang pernyataan keabsahan data terlebih dahulu.');
         return;
     }
     form.post(route('mahasiswa.letters.store'), {

@@ -42,6 +42,14 @@ const resetFilters = () => {
     letterType.value = 'all';
 };
 
+const exportUrl = computed(() =>
+    route('archives.export', {
+        search: search.value || undefined,
+        category_id: category_id.value !== 'all' ? category_id.value : undefined,
+        type: letterType.value !== 'all' ? letterType.value : undefined,
+    })
+);
+
 const hasActiveFilters = computed(() => {
     return !!search.value || category_id.value !== 'all' || letterType.value !== 'all';
 });
@@ -203,16 +211,29 @@ const deleteArchive = () => {
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            @click="openCreateModal"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/20 active:scale-95 transition shrink-0"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>Tambah Arsip Baru</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a
+                                :href="exportUrl"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition active:scale-95 shrink-0"
+                                title="Unduh Rekap Pusat Arsip (Excel)"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span>Export Excel</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                @click="openCreateModal"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/20 active:scale-95 transition shrink-0"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Tambah Arsip Baru</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Search & Filter Controls -->

@@ -2,6 +2,9 @@
 import { ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { useToast } from '@/Composables/useToast';
+
+const toast = useToast();
 
 const form = useForm({
     title: '',
@@ -30,12 +33,12 @@ const handleFile = (file) => {
     if (!file) return;
 
     if (file.type !== 'application/pdf' && !file.name.endsWith('.pdf')) {
-        alert('File harus berformat PDF (.pdf)');
+        toast.error('File harus berformat PDF (.pdf)');
         return;
     }
 
     if (file.size > 20 * 1024 * 1024) {
-        alert('Ukuran file maksimal adalah 20MB');
+        toast.error('Ukuran file maksimal adalah 20MB');
         return;
     }
 

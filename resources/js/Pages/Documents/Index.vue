@@ -2,6 +2,10 @@
 import { ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
+import { useToast } from '@/Composables/useToast';
+
+const toast = useToast();
 
 const props = defineProps({
     documents: Object,
@@ -25,12 +29,28 @@ const handleFilter = () => {
 
 const copyHash = (hash) => {
     navigator.clipboard.writeText(hash);
-    alert('Hash SHA-256 berhasil disalin ke papan klip!');
+    toast.success('Hash SHA-256 berhasil disalin ke papan klip!');
 };
 
+const docToDelete = ref(null);
+const showDeleteDocModal = ref(false);
+const isDeletingDoc = ref(false);
+
 const deleteDoc = (doc) => {
-    if (!confirm(`Hapus dokumen "${doc.title}"?`)) return;
-    router.delete(route('documents.destroy', doc.uuid));
+    docToDelete.value = doc;
+    showDeleteDocModal.value = true;
+};
+
+const executeDeleteDoc = () => {
+    if (!docToDelete.value) return;
+    isDeletingDoc.value = true;
+    router.delete(route('documents.destroy', docToDelete.value.uuid), {
+        onFinish: () => {
+            isDeletingDoc.value = false;
+            showDeleteDocModal.value = false;
+            docToDelete.value = null;
+        },
+    });
 };
 
 const formatBytes = (bytes) => {
@@ -363,5 +383,16 @@ const formatBytes = (bytes) => {
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :show="showDeleteDocModal"
+            title="Hapus Dokumen PDF?"
+            :message="`Hapus dokumen '${docToDelete?.title || ''}' secara permanen dari sistem?`"
+            confirm-label="Ya, Hapus Dokumen"
+            variant="danger"
+            :loading="isDeletingDoc"
+            @confirm="executeDeleteDoc"
+            @close="showDeleteDocModal = false"
+        />
     </AuthenticatedLayout>
 </template>

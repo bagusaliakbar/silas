@@ -73,7 +73,12 @@ test('admin letters listing does not suffer from N+1 query problem with multiple
 // ==========================================
 
 test('mahasiswa riwayat listing scales efficiently without per-record queries', function () {
-    $student = User::factory()->mahasiswa()->create();
+    $student = User::factory()->mahasiswa()->create([
+        'phone' => '081234567890',
+        'birth_place' => 'Subang',
+        'birth_date' => '2003-05-10',
+        'address' => 'Jl. Kartini No. 2 Subang',
+    ]);
     $letterType = LetterType::first();
 
     // Seed 10 letters for this student
@@ -197,4 +202,3 @@ test('public verification token lookup performs minimal database queries', funct
     // Verification lookup should be extremely lightweight (<= 6 queries including session & audit log insert)
     expect(count($queries))->toBeLessThanOrEqual(6);
 });
-

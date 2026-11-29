@@ -2,6 +2,18 @@
 import { ref } from 'vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import QrScannerModal from '@/Components/QrScannerModal.vue';
+import ToastNotification from '@/Components/ToastNotification.vue';
+import { useToast } from '@/Composables/useToast';
+
+const toast = useToast();
+const showQrScanner = ref(false);
+
+const onQrDetected = (token) => {
+    inputToken.value = token;
+    toast.success('QR Code terdeteksi! Membuka hasil verifikasi...');
+    router.visit(route('documents.verify', token));
+};
 
 const props = defineProps({
     verificationResult: {
@@ -38,7 +50,7 @@ const onDrop = (event) => {
 
 const handleFile = (file) => {
     if (!file || !file.name.endsWith('.pdf')) {
-        alert('Silakan pilih berkas PDF');
+        toast.error('Silakan pilih berkas berformat PDF (.pdf)');
         return;
     }
     uploadForm.pdf_file = file;
@@ -190,14 +202,27 @@ const submitVerifyFile = () => {
                                 </div>
                             </div>
 
-                            <button
-                                type="button"
-                                @click="searchToken"
-                                :disabled="!inputToken.trim()"
-                                class="w-full mt-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 transition shadow-sm"
-                            >
-                                Cari Bukti Tanda Tangan Elektronik →
-                            </button>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                                <button
+                                    type="button"
+                                    @click="showQrScanner = true"
+                                    class="py-2.5 px-3 rounded-xl text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition flex items-center justify-center gap-1.5"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>Scan QR Kamera</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="searchToken"
+                                    :disabled="!inputToken.trim()"
+                                    class="py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 transition shadow-sm"
+                                >
+                                    Verifikasi Token →
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -367,22 +392,43 @@ const submitVerifyFile = () => {
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            @click="searchToken"
-                            :disabled="!inputToken.trim()"
-                            class="w-full mt-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 transition shadow-sm"
-                        >
-                            Cari Bukti Tanda Tangan Elektronik →
-                        </button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                            <button
+                                type="button"
+                                @click="showQrScanner = true"
+                                class="py-2.5 px-3 rounded-xl text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition flex items-center justify-center gap-1.5"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span>Scan QR Kamera</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="searchToken"
+                                :disabled="!inputToken.trim()"
+                                class="py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 transition shadow-sm"
+                            >
+                                Verifikasi Token →
+                            </button>
+                        </div>
                     </div>
                 </div>
             </main>
+
+            <ToastNotification />
 
             <!-- FOOTER PUBLIK -->
             <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-400">
                 Platform Tanda Tangan Elektronik (TTE) • Dilindungi Kriptografi Asimetris & SHA-256
             </footer>
         </div>
+
+        <QrScannerModal
+            :show="showQrScanner"
+            @close="showQrScanner = false"
+            @detected="onQrDetected"
+        />
     </div>
 </template>

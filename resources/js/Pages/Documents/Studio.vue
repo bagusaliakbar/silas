@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import SignaturePadModal from '@/Components/SignaturePadModal.vue';
 import Modal from '@/Components/Modal.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.js?v=6.4.299-legacy';
@@ -517,10 +518,25 @@ const handleSignatureSaved = ({ signatureData, signatureType }) => {
     );
 };
 
+const fieldToDelete = ref(null);
+const showDeleteFieldConfirm = ref(false);
+const isDeletingField = ref(false);
+
 const deleteField = (field) => {
-    if (!confirm('Hapus area tanda tangan ini?')) return;
-    router.delete(route('documents.fields.destroy', [props.document.uuid, field.id]), {
+    fieldToDelete.value = field;
+    showDeleteFieldConfirm.value = true;
+};
+
+const executeDeleteField = () => {
+    if (!fieldToDelete.value) return;
+    isDeletingField.value = true;
+    router.delete(route('documents.fields.destroy', [props.document.uuid, fieldToDelete.value.id]), {
         preserveScroll: true,
+        onFinish: () => {
+            isDeletingField.value = false;
+            showDeleteFieldConfirm.value = false;
+            fieldToDelete.value = null;
+        },
     });
 };
 
@@ -1478,5 +1494,16 @@ onMounted(() => {
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :show="showDeleteFieldConfirm"
+            title="Hapus Area Tanda Tangan?"
+            message="Area tanda tangan atau QR Code yang dipilih akan dihapus dari halaman dokumen ini."
+            confirm-label="Ya, Hapus Area"
+            variant="danger"
+            :loading="isDeletingField"
+            @confirm="executeDeleteField"
+            @close="showDeleteFieldConfirm = false"
+        />
     </AuthenticatedLayout>
 </template>

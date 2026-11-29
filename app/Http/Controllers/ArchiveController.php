@@ -12,7 +12,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ArchiveController extends Controller
 {
@@ -250,5 +257,113 @@ class ArchiveController extends Controller
         $incomingLetter->update(['status' => 'archived']);
 
         return back()->with('success', "Surat masuk [{$incomingLetter->reference_number}] berhasil disimpan ke Pusat Arsip.");
+    }
+
+    /**
+     * Export Pusat Arsip Dokumen to Excel (.xlsx).
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        if ($request->user()->isMahasiswa()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $query = Archive::query()->with(['category', 'creator']);
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('reference_number', 'like', "%{$search}%")
+                    ->orWhere('sender', 'like', "%{$search}%")
+                    ->orWhere('recipient', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('type') && $request->input('type') !== 'all') {
+            $query->where('letter_type', $request->input('type'));
+        }
+
+        if ($request->filled('category_id') && $request->input('category_id') !== 'all') {
+            $query->where('archive_category_id', $request->input('category_id'));
+        }
+
+        $archives = $query->latest('letter_date')->latest('id')->get();
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Rekap Pusat Arsip');
+
+        $sheet->setCellValue('A1', 'REKAPITULASI PUSAT ARSIP - FAKULTAS ILMU KOMPUTER UNIVERSITAS SUBANG');
+        $sheet->mergeCells('A1:I1');
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '312E81']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(28);
+
+        $sheet->setCellValue('A2', 'Diekspor pada: '.now()->translatedFormat('d F Y H:i').' | Total Berkas: '.$archives->count());
+        $sheet->mergeCells('A2:I2');
+        $sheet->getStyle('A2')->applyFromArray([
+            'font' => ['italic' => true, 'size' => 10, 'color' => ['rgb' => '64748B']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+        ]);
+
+        $headers = [
+            'A4' => 'NO',
+            'B4' => 'TANGGAL',
+            'C4' => 'JENIS',
+            'D4' => 'KATEGORI',
+            'E4' => 'NOMOR SURAT',
+            'F4' => 'JUDUL / PERIHAL',
+            'G4' => 'PENGIRIM',
+            'H4' => 'PENERIMA',
+            'I4' => 'TAUTAN DRIVE / GFORM',
+        ];
+
+        foreach ($headers as $cell => $val) {
+            $sheet->setCellValue($cell, $val);
+        }
+
+        $sheet->getStyle('A4:I4')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 10],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '312E81']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+        $sheet->getRowDimension(4)->setRowHeight(24);
+
+        $rowIdx = 5;
+        foreach ($archives as $idx => $arc) {
+            $sheet->setCellValue('A'.$rowIdx, $idx + 1);
+            $sheet->setCellValue('B'.$rowIdx, $arc->letter_date?->format('Y-m-d') ?? '-');
+            $sheet->setCellValue('C'.$rowIdx, strtoupper((string) $arc->letter_type));
+            $sheet->setCellValue('D'.$rowIdx, $arc->category?->name ?? '-');
+            $sheet->setCellValueExplicit('E'.$rowIdx, (string) ($arc->reference_number ?? '-'), DataType::TYPE_STRING);
+            $sheet->setCellValue('F'.$rowIdx, $arc->title ?? '-');
+            $sheet->setCellValue('G'.$rowIdx, $arc->sender ?? '-');
+            $sheet->setCellValue('H'.$rowIdx, $arc->recipient ?? '-');
+            $sheet->setCellValue('I'.$rowIdx, $arc->drive_url ?: ($arc->google_form_url ?: ($arc->file_name ? 'Berkas Lokal: '.$arc->file_name : '-')));
+
+            $sheet->getStyle("A{$rowIdx}:I{$rowIdx}")->applyFromArray([
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E2E8F0']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $rowIdx++;
+        }
+
+        foreach (range('A', 'I') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $fileName = 'Rekap-Pusat-Arsip-'.now()->format('Y-m-d').'.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet): void {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 }

@@ -6,16 +6,25 @@ use App\Models\Course;
 use App\Models\Lecturer;
 use App\Models\LetterRequest;
 use App\Models\LetterType;
+use App\Models\SignatureField;
 use App\Notifications\SystemActivityNotification;
 use App\Services\AcademicLetterService;
 use App\Services\SkService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LetterController extends Controller
 {
@@ -25,15 +34,16 @@ class LetterController extends Controller
     ) {}
 
     /**
-     * Display a listing of letters.
+     * Apply shared filters and role scoping for letter listings and exports.
+     *
+     * @param  Builder<LetterRequest>  $query
      */
-    public function index(Request $request): Response
+    protected function applyLetterFilters(Builder $query, Request $request): void
     {
         $user = $request->user();
 
-        $query = LetterRequest::with(['letterType', 'document', 'user', 'archive']);
-
-        $isOfficial = str_contains($user->email, 'admin')
+        $isOfficial = $user->isAdmin()
+            || str_contains($user->email, 'admin')
             || str_contains($user->email, 'kaprodi')
             || str_contains($user->email, 'dekan')
             || str_contains($user->email, 'wadek')
@@ -48,7 +58,8 @@ class LetterController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('student_name', 'like', "%{$search}%")
                     ->orWhere('npm', 'like', "%{$search}%")
-                    ->orWhere('letter_number', 'like', "%{$search}%");
+                    ->orWhere('letter_number', 'like', "%{$search}%")
+                    ->orWhere('purpose', 'like', "%{$search}%");
             });
         }
 
@@ -56,19 +67,62 @@ class LetterController extends Controller
             $query->where('status', $request->input('status'));
         }
 
+        if ($request->filled('letter_type_id') && $request->input('letter_type_id') !== 'all') {
+            $query->where('letter_type_id', $request->input('letter_type_id'));
+        }
+
+        if ($request->filled('study_program') && $request->input('study_program') !== 'all') {
+            $query->where('study_program', $request->input('study_program'));
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->input('date_from'));
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->input('date_to'));
+        }
+    }
+
+    /**
+     * Display a listing of letters.
+     */
+    public function index(Request $request): Response
+    {
+        $query = LetterRequest::with(['letterType', 'document', 'user', 'archive']);
+        $this->applyLetterFilters($query, $request);
+
         $letters = $query->latest()->paginate(10)->withQueryString();
 
+        $statCounts = LetterRequest::query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) as submitted")
+            ->selectRaw("SUM(CASE WHEN status = 'signed' THEN 1 ELSE 0 END) as signed")
+            ->selectRaw("SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected")
+            ->first();
+
         $stats = [
-            'total' => LetterRequest::count(),
-            'submitted' => LetterRequest::where('status', 'submitted')->count(),
-            'signed' => LetterRequest::where('status', 'signed')->count(),
-            'rejected' => LetterRequest::where('status', 'rejected')->count(),
+            'total' => (int) ($statCounts->total ?? 0),
+            'submitted' => (int) ($statCounts->submitted ?? 0),
+            'signed' => (int) ($statCounts->signed ?? 0),
+            'rejected' => (int) ($statCounts->rejected ?? 0),
         ];
+
+        $letterTypes = LetterType::query()
+            ->orderBy('order')
+            ->orderBy('name')
+            ->get(['id', 'code', 'name']);
 
         return Inertia::render('Letters/Index', [
             'letters' => $letters,
-            'filters' => $request->only(['search', 'status']),
+            'filters' => $request->only(['search', 'status', 'letter_type_id', 'study_program', 'date_from', 'date_to']),
             'stats' => $stats,
+            'letterTypes' => $letterTypes,
+            'studyPrograms' => [
+                'Sistem Informasi',
+                'Teknik Informatika',
+                'Ilmu Komputer',
+            ],
         ]);
     }
 
@@ -85,10 +139,10 @@ class LetterController extends Controller
             ->get();
         $signers = AcademicLetterService::getAvailableSigners();
         $lecturers = Lecturer::active()->orderBy('name')->get([
-            'id', 'name', 'nidn', 'nip', 'functional_position', 'academic_rank', 'study_program'
+            'id', 'name', 'nidn', 'nip', 'functional_position', 'academic_rank', 'study_program',
         ]);
         $courses = Course::active()->orderBy('name')->get([
-            'id', 'code', 'name', 'sks', 'semester', 'study_program'
+            'id', 'code', 'name', 'sks', 'semester', 'study_program',
         ]);
 
         return Inertia::render('Letters/Create', [
@@ -250,7 +304,7 @@ class LetterController extends Controller
                 ]);
 
                 // Update signature field position & signer info
-                $sigField = \App\Models\SignatureField::where('document_id', $letter->document->id)->first();
+                $sigField = SignatureField::where('document_id', $letter->document->id)->first();
                 if ($sigField) {
                     $sigPage = (int) $this->skService->skSignaturePage;
                     $sigY = $this->skService->skSignatureY;
@@ -327,7 +381,7 @@ class LetterController extends Controller
         if ($request->hasFile('signed_file')) {
             $file = $request->file('signed_file');
             $extension = $file->getClientOriginalExtension();
-            $filename = 'manual-signed-' . $letter->uuid . '-' . time() . '.' . $extension;
+            $filename = 'manual-signed-'.$letter->uuid.'-'.time().'.'.$extension;
             $storedPath = $file->storeAs('letters/manual_signed', $filename, 'local');
             // Jika admin mengunggah file langsung, reset drive link agar mode file yang aktif
             $driveLink = null;
@@ -528,7 +582,7 @@ class LetterController extends Controller
         $letter->delete();
 
         return redirect()->route('letters.index')
-            ->with('success', "{$letterTypeName} ".($letterNumber ? "({$letterNumber}) " : '')."berhasil dihapus.");
+            ->with('success', "{$letterTypeName} ".($letterNumber ? "({$letterNumber}) " : '').'berhasil dihapus.');
     }
 
     /**
@@ -553,5 +607,202 @@ class LetterController extends Controller
         $filename = 'SURAT_'.Str::slug($letter->letterType->code).'_'.$letter->npm.'.pdf';
 
         return response()->download($path, $filename);
+    }
+
+    /**
+     * Bulk approve & digitally seal (TTE) multiple pending letter requests at once.
+     */
+    public function bulkSign(Request $request): RedirectResponse
+    {
+        if ($request->user()->isMahasiswa()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $validated = $request->validate([
+            'uuids' => ['required', 'array', 'min:1', 'max:50'],
+            'uuids.*' => ['required', 'string'],
+        ]);
+
+        $letters = LetterRequest::query()
+            ->whereIn('uuid', $validated['uuids'])
+            ->where('status', '!=', 'signed')
+            ->with(['user', 'letterType', 'document'])
+            ->get();
+
+        if ($letters->isEmpty()) {
+            return back()->with('error', 'Tidak ada permohonan surat berstatus menunggu TTE yang dipilih.');
+        }
+
+        $signedCount = 0;
+
+        foreach ($letters as $letter) {
+            if ($letter->isSigned()) {
+                continue;
+            }
+
+            $this->letterService->approveAndSeal($letter);
+            $letter->refresh();
+            $letter->load(['user', 'letterType', 'document']);
+
+            $letterTypeName = $letter->letterType?->name ?? 'Surat Akademik';
+            $letterNumber = $letter->letter_number ?? 'Resmi';
+
+            $attachmentPath = null;
+            $attachmentName = null;
+            if ($letter->document && $letter->document->signed_file_path) {
+                $fullPath = Storage::disk('local')->path($letter->document->signed_file_path);
+                if (file_exists($fullPath)) {
+                    $attachmentPath = $fullPath;
+                    $attachmentName = Str::slug($letterTypeName).'-'.($letter->npm ?? 'dokumen').'.pdf';
+                }
+            }
+
+            if ($letter->user) {
+                $letter->user->notify(new SystemActivityNotification(
+                    title: 'Surat Selesai Ditandatangani (TTE)',
+                    message: "Surat {$letterTypeName} ({$letterNumber}) telah ditandatangani secara elektronik (TTE) dan siap diunduh.",
+                    url: $letter->user->isMahasiswa() ? route('mahasiswa.letters.index') : route('letters.show', $letter->uuid),
+                    category: 'letter_signed',
+                    icon: 'check-circle',
+                    attachmentPath: $attachmentPath,
+                    attachmentName: $attachmentName,
+                    letter: $letter
+                ));
+            }
+
+            $signedCount++;
+        }
+
+        $request->user()->notify(new SystemActivityNotification(
+            title: 'TTE Massal Berhasil Diproses',
+            message: "Anda berhasil menandatangani {$signedCount} surat secara elektronik (TTE) sekaligus.",
+            url: route('letters.index', ['status' => 'signed']),
+            category: 'info',
+            icon: 'check-circle'
+        ));
+
+        return back()->with('success', "{$signedCount} surat berhasil disetujui dan ditandatangani secara elektronik (TTE) sekaligus.");
+    }
+
+    /**
+     * Bulk toggle student PDF download permission.
+     */
+    public function bulkToggleDownload(Request $request): RedirectResponse
+    {
+        if ($request->user()->isMahasiswa()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $validated = $request->validate([
+            'uuids' => ['required', 'array', 'min:1', 'max:100'],
+            'uuids.*' => ['required', 'string'],
+            'can_download_pdf' => ['required', 'boolean'],
+        ]);
+
+        $updated = LetterRequest::query()
+            ->whereIn('uuid', $validated['uuids'])
+            ->update(['can_download_pdf' => $validated['can_download_pdf']]);
+
+        $statusLabel = $validated['can_download_pdf'] ? 'diizinkan' : 'dinonaktifkan';
+
+        return back()->with('success', "Izin unduh PDF mandiri untuk {$updated} surat berhasil {$statusLabel}.");
+    }
+
+    /**
+     * Export Buku Agenda Surat Keluar to Excel (.xlsx) respecting active filters.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        if ($request->user()->isMahasiswa()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $query = LetterRequest::query()->with(['letterType', 'user']);
+        $this->applyLetterFilters($query, $request);
+        $letters = $query->latest()->get();
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Buku Agenda Surat Keluar');
+
+        $sheet->setCellValue('A1', 'BUKU AGENDA SURAT KELUAR - FAKULTAS ILMU KOMPUTER UNIVERSITAS SUBANG');
+        $sheet->mergeCells('A1:J1');
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '1E3A8A']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(28);
+
+        $sheet->setCellValue('A2', 'Diekspor pada: '.now()->translatedFormat('d F Y H:i').' | Total Data: '.$letters->count().' Surat');
+        $sheet->mergeCells('A2:J2');
+        $sheet->getStyle('A2')->applyFromArray([
+            'font' => ['italic' => true, 'size' => 10, 'color' => ['rgb' => '64748B']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+        ]);
+
+        $headers = [
+            'A4' => 'NO',
+            'B4' => 'NOMOR SURAT',
+            'C4' => 'TANGGAL PENGAJUAN',
+            'D4' => 'JENIS SURAT',
+            'E4' => 'NAMA SUBJEK / MAHASISWA',
+            'F4' => 'NPM / NIDN',
+            'G4' => 'PROGRAM STUDI',
+            'H4' => 'KEPERLUAN / PERIHAL',
+            'I4' => 'PENANDATANGAN',
+            'J4' => 'STATUS',
+        ];
+
+        foreach ($headers as $cell => $val) {
+            $sheet->setCellValue($cell, $val);
+        }
+
+        $sheet->getStyle('A4:J4')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 10],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1E3A8A']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+        $sheet->getRowDimension(4)->setRowHeight(24);
+
+        $rowIdx = 5;
+        foreach ($letters as $idx => $letter) {
+            $statusMap = [
+                'signed' => 'Selesai (TTE Sah)',
+                'submitted' => 'Diproses / Menunggu TTE',
+                'rejected' => 'Ditolak',
+                'draft' => 'Draf',
+            ];
+
+            $sheet->setCellValue('A'.$rowIdx, $idx + 1);
+            $sheet->setCellValueExplicit('B'.$rowIdx, $letter->letter_number ?? '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('C'.$rowIdx, $letter->created_at?->format('Y-m-d H:i') ?? '-');
+            $sheet->setCellValue('D'.$rowIdx, $letter->letterType?->name ?? 'Surat Akademik');
+            $sheet->setCellValue('E'.$rowIdx, $letter->student_name ?? '-');
+            $sheet->setCellValueExplicit('F'.$rowIdx, (string) ($letter->npm ?? '-'), DataType::TYPE_STRING);
+            $sheet->setCellValue('G'.$rowIdx, $letter->study_program ?? '-');
+            $sheet->setCellValue('H'.$rowIdx, $letter->purpose ?? '-');
+            $sheet->setCellValue('I'.$rowIdx, trim(($letter->signer_name ?? '').($letter->signer_title ? " ({$letter->signer_title})" : '')) ?: '-');
+            $sheet->setCellValue('J'.$rowIdx, $statusMap[$letter->status] ?? ucfirst((string) $letter->status));
+
+            $sheet->getStyle("A{$rowIdx}:J{$rowIdx}")->applyFromArray([
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E2E8F0']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $rowIdx++;
+        }
+
+        foreach (range('A', 'J') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $fileName = 'Buku-Agenda-Surat-Keluar-'.now()->format('Y-m-d').'.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet): void {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 }

@@ -2,42 +2,148 @@
 import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 
 const props = defineProps({
     letters: Object,
     filters: Object,
     stats: Object,
+    letterTypes: {
+        type: Array,
+        default: () => [],
+    },
+    studyPrograms: {
+        type: Array,
+        default: () => ['Sistem Informasi', 'Teknik Informatika', 'Ilmu Komputer'],
+    },
 });
 
-const search = ref(props.filters.search || '');
-const status = ref(props.filters.status || 'all');
+const search = ref(props.filters?.search || '');
+const status = ref(props.filters?.status || 'all');
+const letterTypeId = ref(props.filters?.letter_type_id || 'all');
+const studyProgram = ref(props.filters?.study_program || 'all');
+const dateFrom = ref(props.filters?.date_from || '');
+const dateTo = ref(props.filters?.date_to || '');
+const showAdvancedFilters = ref(
+    Boolean(
+        (props.filters?.letter_type_id && props.filters.letter_type_id !== 'all') ||
+        (props.filters?.study_program && props.filters.study_program !== 'all') ||
+        props.filters?.date_from ||
+        props.filters?.date_to
+    )
+);
+
+const buildFilterQuery = () => ({
+    search: search.value || undefined,
+    status: status.value !== 'all' ? status.value : undefined,
+    letter_type_id: letterTypeId.value !== 'all' ? letterTypeId.value : undefined,
+    study_program: studyProgram.value !== 'all' ? studyProgram.value : undefined,
+    date_from: dateFrom.value || undefined,
+    date_to: dateTo.value || undefined,
+});
+
+const exportUrl = computed(() => route('letters.export', buildFilterQuery()));
 
 let searchTimeout = null;
-watch([search, status], () => {
+watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo], () => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
-        router.get(
-            route('letters.index'),
-            {
-                search: search.value,
-                status: status.value,
-            },
-            {
-                preserveState: true,
-                replace: true,
-            }
-        );
+        selectedUuids.value = [];
+        router.get(route('letters.index'), buildFilterQuery(), {
+            preserveState: true,
+            replace: true,
+        });
     }, 300);
 });
 
 const resetFilters = () => {
     search.value = '';
     status.value = 'all';
+    letterTypeId.value = 'all';
+    studyProgram.value = 'all';
+    dateFrom.value = '';
+    dateTo.value = '';
 };
 
 const hasActiveFilters = computed(() => {
-    return !!search.value || status.value !== 'all';
+    return (
+        !!search.value ||
+        status.value !== 'all' ||
+        letterTypeId.value !== 'all' ||
+        studyProgram.value !== 'all' ||
+        !!dateFrom.value ||
+        !!dateTo.value
+    );
 });
+
+// Multi-select & Bulk Actions (TTE Massal & Unduh Massal)
+const selectedUuids = ref([]);
+const isBulkProcessing = ref(false);
+const showBulkSignConfirm = ref(false);
+
+const allVisibleUuids = computed(() => (props.letters?.data || []).map((l) => l.uuid));
+const allSelected = computed(() => {
+    return allVisibleUuids.value.length > 0 && allVisibleUuids.value.every((id) => selectedUuids.value.includes(id));
+});
+
+const selectedPendingCount = computed(() => {
+    return (props.letters?.data || []).filter(
+        (l) => selectedUuids.value.includes(l.uuid) && l.status !== 'signed'
+    ).length;
+});
+
+const toggleSelectAll = () => {
+    if (allSelected.value) {
+        selectedUuids.value = [];
+    } else {
+        selectedUuids.value = [...allVisibleUuids.value];
+    }
+};
+
+const toggleSelectOne = (uuid) => {
+    if (selectedUuids.value.includes(uuid)) {
+        selectedUuids.value = selectedUuids.value.filter((id) => id !== uuid);
+    } else {
+        selectedUuids.value = [...selectedUuids.value, uuid];
+    }
+};
+
+const executeBulkSign = () => {
+    if (selectedUuids.value.length === 0) return;
+    isBulkProcessing.value = true;
+    router.post(
+        route('letters.bulk-sign'),
+        { uuids: selectedUuids.value },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                selectedUuids.value = [];
+            },
+            onFinish: () => {
+                isBulkProcessing.value = false;
+                showBulkSignConfirm.value = false;
+            },
+        }
+    );
+};
+
+const executeBulkToggleDownload = (allow) => {
+    if (selectedUuids.value.length === 0) return;
+    isBulkProcessing.value = true;
+    router.patch(
+        route('letters.bulk-toggle-download'),
+        { uuids: selectedUuids.value, can_download_pdf: allow },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                selectedUuids.value = [];
+            },
+            onFinish: () => {
+                isBulkProcessing.value = false;
+            },
+        }
+    );
+};
 
 const statusTabs = computed(() => [
     { id: 'all', label: 'Semua', count: props.stats?.total ?? 0 },
@@ -147,16 +253,26 @@ const toggleDownload = (letter) => {
 };
 
 const archivingId = ref(null);
+const letterToArchive = ref(null);
+const showArchiveConfirm = ref(false);
+
 const archiveOutgoing = (letter) => {
-    if (!confirm(`Arsipkan surat "${letter.letter_number}" ke Pusat Arsip?`)) return;
-    archivingId.value = letter.id;
+    letterToArchive.value = letter;
+    showArchiveConfirm.value = true;
+};
+
+const executeArchiveOutgoing = () => {
+    if (!letterToArchive.value) return;
+    archivingId.value = letterToArchive.value.id;
     router.post(
-        route('archives.outgoing', letter.id),
+        route('archives.outgoing', letterToArchive.value.id),
         {},
         {
             preserveScroll: true,
             onFinish: () => {
                 archivingId.value = null;
+                showArchiveConfirm.value = false;
+                letterToArchive.value = null;
             },
         }
     );
@@ -203,6 +319,17 @@ const executeDelete = () => {
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a
+                                :href="exportUrl"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition active:scale-95 shrink-0"
+                                title="Unduh Buku Agenda Surat Keluar (Excel)"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span>Export Excel</span>
+                            </a>
+
                             <Link
                                 :href="route('letters.live-studio')"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/20 active:scale-95 transition shrink-0"
@@ -290,7 +417,130 @@ const executeDelete = () => {
                                     {{ tab.count }}
                                 </span>
                             </button>
+
+                            <button
+                                type="button"
+                                @click="showAdvancedFilters = !showAdvancedFilters"
+                                :class="[
+                                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition border',
+                                    showAdvancedFilters
+                                        ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-800'
+                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+                                ]"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                </svg>
+                                <span>Filter Lanjutan</span>
+                            </button>
                         </div>
+                    </div>
+
+                    <!-- Advanced Filter Controls -->
+                    <div
+                        v-if="showAdvancedFilters"
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
+                    >
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                Jenis Surat
+                            </label>
+                            <select
+                                v-model="letterTypeId"
+                                class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                            >
+                                <option value="all">Semua Jenis Surat</option>
+                                <option v-for="t in letterTypes" :key="t.id" :value="t.id">
+                                    {{ t.name }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                Program Studi
+                            </label>
+                            <select
+                                v-model="studyProgram"
+                                class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                            >
+                                <option value="all">Semua Program Studi</option>
+                                <option v-for="p in studyPrograms" :key="p" :value="p">
+                                    {{ p }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                Dari Tanggal
+                            </label>
+                            <input
+                                v-model="dateFrom"
+                                type="date"
+                                class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                Sampai Tanggal
+                            </label>
+                            <input
+                                v-model="dateTo"
+                                type="date"
+                                class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BULK ACTION BAR (MUNCUL SAAT ADA SURAT DICENTANG) -->
+                <div
+                    v-if="selectedUuids.length > 0"
+                    class="rounded-2xl bg-slate-900 dark:bg-blue-950 text-white p-3.5 sm:px-5 shadow-lg border border-slate-800 dark:border-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-extrabold">
+                            {{ selectedUuids.length }}
+                        </span>
+                        <span>surat dipilih</span>
+                        <span v-if="selectedPendingCount > 0" class="text-xs font-normal text-slate-300">
+                            ({{ selectedPendingCount }} menunggu TTE)
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            v-if="selectedPendingCount > 0"
+                            type="button"
+                            :disabled="isBulkProcessing"
+                            @click="showBulkSignConfirm = true"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition disabled:opacity-50"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>TTE Terpilih ({{ selectedPendingCount }})</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            :disabled="isBulkProcessing"
+                            @click="executeBulkToggleDownload(true)"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition disabled:opacity-50"
+                        >
+                            <span>Izinkan Unduh PDF</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            :disabled="isBulkProcessing"
+                            @click="selectedUuids = []"
+                            class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition"
+                        >
+                            Batal
+                        </button>
                     </div>
                 </div>
 
@@ -342,6 +592,15 @@ const executeDelete = () => {
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3.5 pl-4 pr-2 w-10">
+                                        <input
+                                            type="checkbox"
+                                            :checked="allSelected"
+                                            @change="toggleSelectAll"
+                                            class="rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 dark:bg-slate-800 cursor-pointer"
+                                            aria-label="Pilih semua surat di halaman ini"
+                                        />
+                                    </th>
                                     <th class="py-3.5 px-4">Nomor & Tanggal</th>
                                     <th class="py-3.5 px-4">Jenis Surat</th>
                                     <th class="py-3.5 px-4">Pemohon</th>
@@ -356,8 +615,20 @@ const executeDelete = () => {
                                 <tr
                                     v-for="letter in letters.data"
                                     :key="letter.id"
-                                    class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition"
+                                    :class="[
+                                        'hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition',
+                                        selectedUuids.includes(letter.uuid) ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
+                                    ]"
                                 >
+                                    <td class="py-3.5 pl-4 pr-2">
+                                        <input
+                                            type="checkbox"
+                                            :checked="selectedUuids.includes(letter.uuid)"
+                                            @change="toggleSelectOne(letter.uuid)"
+                                            class="rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 dark:bg-slate-800 cursor-pointer"
+                                            :aria-label="`Pilih surat ${letter.letter_number || letter.student_name}`"
+                                        />
+                                    </td>
                                     <td class="py-3.5 px-4">
                                         <div class="font-bold font-mono text-slate-900 dark:text-white">
                                             <span v-if="['kesanggupan_mengajar', 'pakta_integritas'].includes(letter.letter_type?.code)" class="text-slate-400 font-sans font-normal italic text-xs">
@@ -525,9 +796,62 @@ const executeDelete = () => {
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- PAGINATION -->
+                    <div
+                        v-if="letters.links && letters.links.length > 3"
+                        class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-950/30"
+                    >
+                        <div class="text-xs text-slate-500 dark:text-slate-400">
+                            Halaman <span class="font-bold text-slate-800 dark:text-slate-200">{{ letters.current_page }}</span> dari
+                            <span class="font-bold text-slate-800 dark:text-slate-200">{{ letters.last_page }}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <template v-for="(link, idx) in letters.links" :key="idx">
+                                <Link
+                                    v-if="link.url"
+                                    :href="link.url"
+                                    v-html="link.label"
+                                    :class="[
+                                        'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border',
+                                        link.active
+                                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                    ]"
+                                />
+                                <span
+                                    v-else
+                                    v-html="link.label"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 dark:text-slate-600 border border-transparent"
+                                />
+                            </template>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :show="showBulkSignConfirm"
+            title="Tandatangani Surat Terpilih Sekaligus (TTE)?"
+            :message="`Anda akan membubuhkan Tanda Tangan Elektronik (TTE) resmi dan QR Code pada ${selectedPendingCount} permohonan surat sekaligus. Surat yang disahkan akan otomatis dikirim ke email mahasiswa dan disimpan ke Pusat Arsip.`"
+            confirm-label="Ya, TTE Sekaligus"
+            variant="emerald"
+            :loading="isBulkProcessing"
+            @confirm="executeBulkSign"
+            @close="showBulkSignConfirm = false"
+        />
+
+        <ConfirmDialog
+            :show="showArchiveConfirm"
+            title="Arsipkan Surat Keluar?"
+            :message="`Simpan surat ${letterToArchive?.letter_number || letterToArchive?.letter_type?.name || ''} ke Pusat Arsip Fakultas?`"
+            confirm-label="Ya, Arsipkan"
+            variant="primary"
+            :loading="archivingId !== null"
+            @confirm="executeArchiveOutgoing"
+            @close="showArchiveConfirm = false"
+        />
 
         <!-- MODAL KONFIRMASI HAPUS SURAT KELUAR -->
         <div

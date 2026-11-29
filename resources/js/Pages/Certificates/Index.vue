@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 
 const props = defineProps({
     certificates: Array,
@@ -50,9 +51,25 @@ const setDefaultCert = (cert) => {
     router.post(route('certificates.default', cert.id));
 };
 
+const certToDelete = ref(null);
+const showDeleteCertModal = ref(false);
+const isDeletingCert = ref(false);
+
 const deleteCert = (cert) => {
-    if (!confirm(`Hapus sertifikat "${cert.name}"? File sertifikat dan private key akan dihapus.`)) return;
-    router.delete(route('certificates.destroy', cert.id));
+    certToDelete.value = cert;
+    showDeleteCertModal.value = true;
+};
+
+const executeDeleteCert = () => {
+    if (!certToDelete.value) return;
+    isDeletingCert.value = true;
+    router.delete(route('certificates.destroy', certToDelete.value.id), {
+        onFinish: () => {
+            isDeletingCert.value = false;
+            showDeleteCertModal.value = false;
+            certToDelete.value = null;
+        },
+    });
 };
 </script>
 
@@ -383,5 +400,16 @@ const deleteCert = (cert) => {
                 </form>
             </div>
         </Modal>
+
+        <ConfirmDialog
+            :show="showDeleteCertModal"
+            title="Hapus Sertifikat Digital?"
+            :message="`Hapus sertifikat '${certToDelete?.name || ''}'? File sertifikat X.509 dan private key terkait akan dihapus permanen.`"
+            confirm-label="Ya, Hapus Sertifikat"
+            variant="danger"
+            :loading="isDeletingCert"
+            @confirm="executeDeleteCert"
+            @close="showDeleteCertModal = false"
+        />
     </AuthenticatedLayout>
 </template>

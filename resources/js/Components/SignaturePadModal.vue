@@ -1,6 +1,9 @@
 <script setup>
 import { ref, watch, onMounted, nextTick } from 'vue';
 import Modal from '@/Components/Modal.vue';
+import { useToast } from '@/Composables/useToast';
+
+const toast = useToast();
 
 const props = defineProps({
     show: {
@@ -128,7 +131,7 @@ const handleFileUpload = (event) => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-        alert('Silakan pilih file gambar (PNG / JPG).');
+        toast.error('Silakan pilih file gambar (PNG / JPG).');
         return;
     }
 
@@ -215,7 +218,7 @@ const mergeSignatureWithStamp = async (baseSigData) => {
 
 const saveSignature = async () => {
     if (!consentChecked.value) {
-        alert('Anda harus menyetujui ketentuan tanda tangan elektronik terlebih dahulu.');
+        toast.error('Anda harus menyetujui ketentuan tanda tangan elektronik terlebih dahulu.');
         return;
     }
 
@@ -224,21 +227,21 @@ const saveSignature = async () => {
 
     if (activeTab.value === 'draw') {
         if (!hasDrawn.value) {
-            alert('Silakan bubuhkan tanda tangan di atas kanvas terlebih dahulu.');
+            toast.error('Silakan bubuhkan tanda tangan di atas kanvas terlebih dahulu.');
             return;
         }
         signatureData = canvasRef.value.toDataURL('image/png');
         signatureType = 'canvas_drawing';
     } else if (activeTab.value === 'type') {
         if (!typedName.value.trim()) {
-            alert('Silakan masukkan nama tanda tangan.');
+            toast.error('Silakan masukkan nama tanda tangan.');
             return;
         }
         signatureData = generateTypeSignatureImage();
         signatureType = 'typed_name';
     } else if (activeTab.value === 'upload') {
         if (!uploadedImageData.value) {
-            alert('Silakan unggah gambar tanda tangan.');
+            toast.error('Silakan unggah gambar tanda tangan.');
             return;
         }
         signatureData = uploadedImageData.value;

@@ -1,8 +1,10 @@
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
+import { useToast } from '@/Composables/useToast';
 
 const page = usePage();
+const toastBus = useToast();
 
 const isVisible = ref(false);
 const message = ref('');
@@ -91,6 +93,16 @@ watch(
         }
     },
     { deep: true }
+);
+
+// Watch client-side toast bus
+watch(
+    () => toastBus.state.id,
+    () => {
+        if (toastBus.state.message) {
+            showToast(toastBus.state.message, toastBus.state.type);
+        }
+    }
 );
 
 onMounted(() => {

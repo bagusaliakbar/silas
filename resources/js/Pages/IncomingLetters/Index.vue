@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 
 const props = defineProps({
     letters: Object,
@@ -45,6 +46,14 @@ const resetFilters = () => {
 const hasActiveFilters = computed(() => {
     return !!search.value || category.value !== 'all' || status.value !== 'all';
 });
+
+const exportUrl = computed(() =>
+    route('incoming-letters.export', {
+        search: search.value || undefined,
+        category: category.value !== 'all' ? category.value : undefined,
+        status: status.value !== 'all' ? status.value : undefined,
+    })
+);
 
 // Modal state
 const showCreateModal = ref(false);
@@ -140,16 +149,26 @@ const confirmDelete = () => {
 };
 
 const archivingId = ref(null);
+const itemToArchive = ref(null);
+const showArchiveConfirm = ref(false);
+
 const archiveIncoming = (item) => {
-    if (!confirm(`Arsipkan surat masuk "${item.reference_number || item.subject}" ke Pusat Arsip?`)) return;
-    archivingId.value = item.id;
+    itemToArchive.value = item;
+    showArchiveConfirm.value = true;
+};
+
+const executeArchiveIncoming = () => {
+    if (!itemToArchive.value) return;
+    archivingId.value = itemToArchive.value.id;
     router.post(
-        route('archives.incoming', item.id),
+        route('archives.incoming', itemToArchive.value.id),
         {},
         {
             preserveScroll: true,
             onFinish: () => {
                 archivingId.value = null;
+                showArchiveConfirm.value = false;
+                itemToArchive.value = null;
             },
         }
     );
@@ -201,16 +220,29 @@ const formatFileSize = (bytes) => {
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            @click="openCreateModal"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/20 active:scale-95 transition shrink-0"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>Catat Surat Masuk</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a
+                                :href="exportUrl"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition active:scale-95 shrink-0"
+                                title="Unduh Buku Agenda Surat Masuk (Excel)"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span>Export Excel</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                @click="openCreateModal"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-950/20 active:scale-95 transition shrink-0"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Catat Surat Masuk</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Search & Filter Controls -->
@@ -733,6 +765,17 @@ const formatFileSize = (bytes) => {
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :show="showArchiveConfirm"
+            title="Arsipkan Surat Masuk?"
+            :message="`Simpan surat masuk '${itemToArchive?.reference_number || itemToArchive?.subject || ''}' ke Pusat Arsip Fakultas?`"
+            confirm-label="Ya, Arsipkan"
+            variant="primary"
+            :loading="archivingId !== null"
+            @confirm="executeArchiveIncoming"
+            @close="showArchiveConfirm = false"
+        />
     </AuthenticatedLayout>
 </template>
 
