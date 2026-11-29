@@ -1,9 +1,8 @@
 <script setup>
 import { computed, markRaw, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.js?v=6.4.299';
 
 const props = defineProps({
     pdfBase64: {
