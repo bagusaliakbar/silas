@@ -8,6 +8,7 @@ use App\Models\LetterType;
 use App\Models\User;
 use App\Notifications\SystemActivityNotification;
 use App\Services\AcademicLetterService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -109,9 +110,7 @@ class MahasiswaController extends Controller
             ->get();
         $signers = AcademicLetterService::getAvailableSigners();
 
-        $courses = Course::active()->orderBy('name')->get([
-            'id', 'code', 'name', 'sks', 'semester', 'study_program',
-        ]);
+        $courses = $this->getActiveCourses();
 
         return Inertia::render('Mahasiswa/Pengajuan', [
             'letterTypes' => $letterTypes,
@@ -272,9 +271,7 @@ class MahasiswaController extends Controller
             ->get();
         $signers = AcademicLetterService::getAvailableSigners();
 
-        $courses = Course::active()->orderBy('name')->get([
-            'id', 'code', 'name', 'sks', 'semester', 'study_program',
-        ]);
+        $courses = $this->getActiveCourses();
 
         return Inertia::render('Mahasiswa/Edit', [
             'letter' => $letter->load('letterType'),
@@ -481,5 +478,25 @@ class MahasiswaController extends Controller
         return response()->download($fullPath, $filename, [
             'Content-Type' => 'application/pdf',
         ]);
+    }
+
+    /**
+     * Retrieve active curriculum courses sorted by semester and name for dropdown selectors.
+     *
+     * @return Collection<int, Course>
+     */
+    protected function getActiveCourses(): Collection
+    {
+        return Course::active()
+            ->orderByRaw('CASE WHEN semester IS NULL THEN 99 ELSE semester END ASC')
+            ->orderBy('name')
+            ->get([
+                'id',
+                'code',
+                'name',
+                'sks',
+                'semester',
+                'study_program',
+            ]);
     }
 }

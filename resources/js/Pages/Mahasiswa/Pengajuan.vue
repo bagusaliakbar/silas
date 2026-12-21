@@ -1,4 +1,5 @@
 <script setup>
+import CourseSelect from '@/Components/CourseSelect.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useToast } from '@/Composables/useToast';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -9,6 +10,10 @@ const toast = useToast();
 const props = defineProps({
     letterTypes: Array,
     signers: {
+        type: Array,
+        default: () => [],
+    },
+    courses: {
         type: Array,
         default: () => [],
     },
@@ -1094,8 +1099,15 @@ const submit = () => {
                         <div v-else-if="selectedType?.code === 'observasi_matkul'" class="space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Mata Kuliah <span class="text-rose-500">*</span></label>
-                                    <input v-model="form.extra_data.course_name" type="text" placeholder="Masukkan nama mata kuliah" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                    <label for="field-course-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Mata Kuliah <span class="text-rose-500">*</span></label>
+                                    <CourseSelect
+                                        v-model="form.extra_data.course_name"
+                                        :courses="courses"
+                                        :student-semester="form.semester"
+                                        :student-study-program="form.study_program"
+                                        input-id="field-course-name"
+                                        placeholder="Pilih nama mata kuliah..."
+                                    />
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Dosen Pengampu Mata Kuliah <span class="text-rose-500">*</span></label>
@@ -1309,11 +1321,13 @@ const submit = () => {
                                                 <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                                                     Nama Mata Kuliah <span class="text-rose-500">*</span>
                                                 </label>
-                                                <input
+                                                <CourseSelect
                                                     v-model="sch.course_name"
-                                                    type="text"
-                                                    placeholder="Masukkan nama mata kuliah ujian"
-                                                    class="w-full min-h-[42px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                                    :courses="courses"
+                                                    :student-semester="form.semester"
+                                                    :student-study-program="form.study_program"
+                                                    placeholder="Pilih nama mata kuliah ujian..."
+                                                    @select="(course) => { if (course?.sks) sch.sks = course.sks; }"
                                                 />
                                             </div>
                                             <div class="sm:col-span-4">
@@ -1377,8 +1391,15 @@ const submit = () => {
                                 <input v-model="form.extra_data.lecturer_name" type="text" placeholder="Masukkan nama dosen pengampu & gelar" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Mata Kuliah <span class="text-rose-500">*</span></label>
-                                <input v-model="form.extra_data.course_name" type="text" placeholder="Masukkan nama mata kuliah ujian" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                <label for="field-course-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Mata Kuliah <span class="text-rose-500">*</span></label>
+                                <CourseSelect
+                                    v-model="form.extra_data.course_name"
+                                    :courses="courses"
+                                    :student-semester="form.semester"
+                                    :student-study-program="form.study_program"
+                                    input-id="field-course-name"
+                                    placeholder="Pilih nama mata kuliah ujian..."
+                                />
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Ujian <span class="text-rose-500">*</span></label>
@@ -1400,8 +1421,15 @@ const submit = () => {
                                 <input v-model="form.extra_data.lecturer_name" type="text" placeholder="Masukkan nama dosen pengampu & gelar" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Mata Kuliah <span class="text-rose-500">*</span></label>
-                                <input v-model="form.extra_data.course_name" type="text" placeholder="Masukkan nama mata kuliah" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                <label for="field-course-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Mata Kuliah <span class="text-rose-500">*</span></label>
+                                <CourseSelect
+                                    v-model="form.extra_data.course_name"
+                                    :courses="courses"
+                                    :student-semester="form.semester"
+                                    :student-study-program="form.study_program"
+                                    input-id="field-course-name"
+                                    placeholder="Pilih nama mata kuliah..."
+                                />
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nilai Asal (Sebelum Perbaikan) <span class="text-rose-500">*</span></label>

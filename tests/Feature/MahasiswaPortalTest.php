@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Course;
 use App\Models\LetterRequest;
 use App\Models\LetterType;
 use App\Models\User;
@@ -486,4 +487,81 @@ test('mahasiswa can submit Surat Pengantar Magang and update with group members'
     expect($letter->extra_data['group_members'])->toHaveCount(1)
         ->and($letter->extra_data['group_members'][0]['name'])->toBe('ALVITO BAGASWARA')
         ->and($letter->document->total_pages)->toBe(2);
+});
+
+test('mahasiswa pengajuan and edit pages receive active courses sorted by semester and name', function () {
+    $mahasiswa = User::factory()->mahasiswa()->create([
+        'phone' => '081234567890',
+        'birth_place' => 'Subang',
+        'birth_date' => '2005-01-01',
+        'address' => 'Subang',
+    ]);
+
+    Course::create([
+        'code' => 'SI-401',
+        'name' => 'Rekayasa Perangkat Lunak',
+        'sks' => 3,
+        'semester' => 4,
+        'study_program' => 'Sistem Informasi',
+        'is_active' => true,
+    ]);
+    Course::create([
+        'code' => 'SI-101',
+        'name' => 'Konsep Sistem Informasi',
+        'sks' => 3,
+        'semester' => 1,
+        'study_program' => 'Sistem Informasi',
+        'is_active' => true,
+    ]);
+    Course::create([
+        'code' => 'SI-999',
+        'name' => 'Mata Kuliah Pilihan Bebas',
+        'sks' => 2,
+        'semester' => null,
+        'study_program' => 'Sistem Informasi',
+        'is_active' => true,
+    ]);
+    Course::create([
+        'code' => 'SI-000',
+        'name' => 'Mata Kuliah Nonaktif',
+        'sks' => 2,
+        'semester' => 1,
+        'study_program' => 'Sistem Informasi',
+        'is_active' => false,
+    ]);
+
+    $this->actingAs($mahasiswa)
+        ->get(route('mahasiswa.letters.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Mahasiswa/Pengajuan')
+            ->has('courses', 3)
+            ->where('courses.0.code', 'SI-101')
+            ->where('courses.1.code', 'SI-401')
+            ->where('courses.2.code', 'SI-999')
+        );
+
+    $letterType = LetterType::where('code', 'observasi_matkul')->first();
+    $letter = LetterRequest::create([
+        'user_id' => $mahasiswa->id,
+        'letter_type_id' => $letterType->id,
+        'student_name' => $mahasiswa->name,
+        'npm' => $mahasiswa->npm ?? 'D1A260123',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 4,
+        'academic_year' => '2026/2027',
+        'extra_data' => ['course_name' => 'Rekayasa Perangkat Lunak'],
+        'status' => 'submitted',
+    ]);
+
+    $this->actingAs($mahasiswa)
+        ->get(route('mahasiswa.letters.edit', $letter->uuid))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Mahasiswa/Edit')
+            ->has('courses', 3)
+            ->where('courses.0.code', 'SI-101')
+            ->where('courses.1.code', 'SI-401')
+            ->where('courses.2.code', 'SI-999')
+        );
 });

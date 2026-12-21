@@ -1,4 +1,5 @@
 <script setup>
+import CourseSelect from '@/Components/CourseSelect.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
@@ -7,6 +8,10 @@ const props = defineProps({
     letter: Object,
     letterTypes: Array,
     signers: {
+        type: Array,
+        default: () => [],
+    },
+    courses: {
         type: Array,
         default: () => [],
     },
@@ -756,11 +761,14 @@ const submit = () => {
                                     <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                                         Nama Mata Kuliah <span class="text-rose-500">*</span>
                                     </label>
-                                    <input
+                                    <CourseSelect
                                         v-model="form.extra_data.course_name"
-                                        type="text"
-                                        placeholder="Konsep Sistem Informasi"
-                                        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                        :courses="courses"
+                                        :student-semester="form.semester"
+                                        :student-study-program="form.study_program"
+                                        placeholder="Pilih nama mata kuliah..."
+                                        size="sm"
+                                        required
                                     />
                                 </div>
                                 <div>
@@ -1339,12 +1347,14 @@ const submit = () => {
                                                 <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                                                     Nama Mata Kuliah <span class="text-rose-500">*</span>
                                                 </label>
-                                                <input
+                                                <CourseSelect
                                                     v-model="item.course_name"
-                                                    type="text"
-                                                    placeholder="Audit Sistem Informasi"
-                                                    class="w-full min-h-[42px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                                    :courses="courses"
+                                                    :student-semester="form.semester"
+                                                    :student-study-program="form.study_program"
+                                                    placeholder="Pilih nama mata kuliah ujian..."
                                                     required
+                                                    @select="(course) => { if (course?.sks) item.sks = course.sks; }"
                                                 />
                                             </div>
                                             <div class="sm:col-span-3">
@@ -1450,13 +1460,15 @@ const submit = () => {
                             </div>
                             <div>
                                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Dosen Mata Kuliah <span class="text-rose-500">*</span>
+                                    Nama Mata Kuliah <span class="text-rose-500">*</span>
                                 </label>
-                                <input
+                                <CourseSelect
                                     v-model="form.extra_data.course_name"
-                                    type="text"
-                                    placeholder="Jaringan Komputer"
-                                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                    :courses="courses"
+                                    :student-semester="form.semester"
+                                    :student-study-program="form.study_program"
+                                    placeholder="Pilih nama mata kuliah ujian..."
+                                    size="sm"
                                     required
                                 />
                             </div>
@@ -1478,13 +1490,15 @@ const submit = () => {
                             </div>
                             <div>
                                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    Dosen Mata Kuliah <span class="text-rose-500">*</span>
+                                    Nama Mata Kuliah <span class="text-rose-500">*</span>
                                 </label>
-                                <input
+                                <CourseSelect
                                     v-model="form.extra_data.course_name"
-                                    type="text"
-                                    placeholder="APSI I"
-                                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                    :courses="courses"
+                                    :student-semester="form.semester"
+                                    :student-study-program="form.study_program"
+                                    placeholder="Pilih nama mata kuliah..."
+                                    size="sm"
                                     required
                                 />
                             </div>
