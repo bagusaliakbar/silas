@@ -29,17 +29,6 @@ const doc = props.verification?.document;
         <AuthenticatedLayout v-if="$page.props.auth?.user">
             <div class="py-8">
                 <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-                    <!-- TOP BAR NAVIGASI INTERNAL -->
-                    <div class="flex items-center justify-between pb-2">
-                        <Link
-                            :href="route('verify.index')"
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition group"
-                        >
-                            <span class="group-hover:-translate-x-0.5 transition-transform">←</span>
-                            <span>Kembali ke Cek Berkas Mandiri</span>
-                        </Link>
-                    </div>
-
                     <!-- STATUS HERO BANNER -->
                     <div
                         v-if="verification.is_intact"
