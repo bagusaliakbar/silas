@@ -308,13 +308,13 @@ const formatDate = (dateStr) => {
                                             </a>
                                             <span
                                                 v-else-if="letter.status === 'signed'"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800"
-                                                title="Surat dicetak Fakultas. Ambil fisik di bagian TU."
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800"
+                                                :title="letter.pickup_note || 'Surat dicetak oleh Fakultas. Silakan ambil berkas fisik di Tata Usaha Fakultas.'"
                                             >
                                                 <svg class="w-3 h-3 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                                                 </svg>
-                                                Ambil di TU
+                                                Ambil di TU Fakultas
                                             </span>
 
                                             <!-- Public Verification Link if available -->

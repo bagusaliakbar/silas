@@ -682,12 +682,12 @@ const deleteLetter = () => {
                                     <div
                                         v-else
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800"
-                                        :title="letter.pickup_note || 'Surat dicetak oleh Fakultas. Silakan ambil di TU.'"
+                                        :title="letter.pickup_note || 'Surat dicetak oleh Fakultas. Silakan ambil berkas fisik di Tata Usaha Fakultas.'"
                                     >
                                         <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                                         </svg>
-                                        <span>Dicetak Fakultas (Ambil di BAAK)</span>
+                                        <span>Ambil di TU Fakultas</span>
                                     </div>
 
                                     <a
@@ -837,13 +837,13 @@ const deleteLetter = () => {
                                                     </template>
                                                     <span
                                                         v-else
-                                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800"
-                                                        title="Surat dicetak oleh Fakultas. Silakan ambil fisik surat di TU."
+                                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800"
+                                                        :title="letter.pickup_note || 'Surat dicetak oleh Fakultas. Silakan ambil berkas fisik di Tata Usaha Fakultas.'"
                                                     >
                                                         <svg class="w-3 h-3 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                                                         </svg>
-                                                        Dicetak Fakultas
+                                                        Ambil di TU Fakultas
                                                     </span>
                                                 </template>
                                                 <Link
@@ -893,7 +893,7 @@ const deleteLetter = () => {
                                                         {{ letter.status === 'signed' ? '✓' : '○' }}
                                                     </span>
                                                     <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">4. Surat Selesai</div>
-                                                    <div class="text-[10px] text-slate-400">{{ letter.status === 'signed' ? (letter.can_download_pdf ? 'Siap Diunduh' : 'Dicetak Fakultas') : 'Menunggu' }}</div>
+                                                    <div class="text-[10px] text-slate-400">{{ letter.status === 'signed' ? (letter.can_download_pdf ? 'Siap Diunduh' : 'Ambil di TU Fakultas') : 'Menunggu' }}</div>
                                                 </div>
                                             </div>
 
