@@ -656,10 +656,10 @@ const executeDelete = () => {
                         <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Belum ada permohonan surat</h3>
                         <p class="text-xs text-slate-500 mt-1">Silakan ajukan surat permohonan baru untuk keperluan akademik Anda.</p>
                         <Link
-                            :href="route('letters.create')"
+                            :href="route('letters.live-studio')"
                             class="inline-flex items-center gap-1.5 px-4 py-2 mt-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition"
                         >
-                            + Ajukan Surat Pertama
+                            + Buat Surat Pertama
                         </Link>
                     </div>
 
@@ -680,9 +680,7 @@ const executeDelete = () => {
                                     <th class="py-3.5 px-4">Jenis Surat</th>
                                     <th class="py-3.5 px-4">Pemohon</th>
                                     <th class="py-3.5 px-4">Pihak / Subjek / Mahasiswa</th>
-                                    <th class="py-3.5 px-4">Periode / T.A.</th>
-                                    <th class="py-3.5 px-4">Status</th>
-                                    <th class="py-3.5 px-4 text-center">Unduh Mahasiswa</th>
+                                    <th class="py-3.5 px-4">Status & Unduh</th>
                                     <th class="py-3.5 px-4 text-right">Aksi</th>
                                 </tr>
                             </thead>
@@ -745,8 +743,10 @@ const executeDelete = () => {
                                         <div class="font-semibold text-slate-900 dark:text-white">
                                             {{ letter.letter_type?.name }}
                                         </div>
-                                        <div class="text-[10px] text-slate-400 truncate max-w-xs">
-                                            {{ letter.purpose || 'Keperluan Akademik' }}
+                                        <div class="text-[10px] text-slate-400 truncate max-w-xs mt-0.5">
+                                            <span>{{ letter.purpose || 'Keperluan Akademik' }}</span>
+                                            <span class="mx-1 text-slate-300 dark:text-slate-600">•</span>
+                                            <span class="font-medium text-slate-500 dark:text-slate-400">{{ getSemesterLabel(letter) }}</span>
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4">
@@ -789,37 +789,31 @@ const executeDelete = () => {
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4">
-                                        <span class="font-medium text-slate-700 dark:text-slate-300">
-                                            {{ getSemesterLabel(letter) }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <span
-                                            :class="[
-                                                'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold',
-                                                getStatusBadge(letter.status).class
-                                            ]"
-                                        >
-                                            {{ getStatusBadge(letter.status).text }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-center">
-                                        <button
-                                            v-if="letter.status === 'signed'"
-                                            type="button"
-                                            @click="toggleDownload(letter)"
-                                            :class="[
-                                                'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all',
-                                                letter.can_download_pdf
-                                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
-                                                    : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100'
-                                            ]"
-                                            :title="letter.can_download_pdf ? 'Klik untuk matikan unduh mandiri (Cetak di Fakultas)' : 'Klik untuk izinkan mahasiswa unduh PDF'"
-                                        >
-                                            <span :class="['w-1.5 h-1.5 rounded-full', letter.can_download_pdf ? 'bg-emerald-500' : 'bg-amber-500']"></span>
-                                            <span>{{ letter.can_download_pdf ? 'Aktif' : 'Cetak Fakultas' }}</span>
-                                        </button>
-                                        <span v-else class="text-slate-400 text-[10px] italic">-</span>
+                                        <div class="flex flex-col items-start gap-1">
+                                            <span
+                                                :class="[
+                                                    'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold',
+                                                    getStatusBadge(letter.status).class
+                                                ]"
+                                            >
+                                                {{ getStatusBadge(letter.status).text }}
+                                            </span>
+                                            <button
+                                                v-if="letter.status === 'signed'"
+                                                type="button"
+                                                @click="toggleDownload(letter)"
+                                                :class="[
+                                                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold transition-all whitespace-nowrap',
+                                                    letter.can_download_pdf
+                                                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                                                        : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100'
+                                                ]"
+                                                :title="letter.can_download_pdf ? 'Klik untuk matikan unduh mandiri (Cetak di Fakultas)' : 'Klik untuk izinkan mahasiswa unduh PDF'"
+                                            >
+                                                <span :class="['w-1.5 h-1.5 rounded-full', letter.can_download_pdf ? 'bg-emerald-500' : 'bg-amber-500']"></span>
+                                                <span>{{ letter.can_download_pdf ? 'Unduh Aktif' : 'Cetak Fakultas' }}</span>
+                                            </button>
+                                        </div>
                                     </td>
                                     <td class="py-3.5 px-4 text-right">
                                         <div class="flex items-center justify-end gap-1.5 flex-nowrap">

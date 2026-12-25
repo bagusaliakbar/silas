@@ -1520,8 +1520,11 @@ const submit = () => {
                                     <input v-model="form.extra_data.activity_period" type="text" placeholder="Contoh: periode Februari - Juli 2025" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
                                 </div>
                             </div>
-                            <div class="p-3 bg-violet-50/60 dark:bg-violet-950/30 rounded-xl border border-violet-200/60 dark:border-violet-800/40 text-[11px] text-violet-800 dark:text-violet-300">
-                                ℹ️ Surat rekomendasi ini memuat 3 komitmen resmi pimpinan kampus: dukungan penuh pelaksanaan kegiatan, pengakuan konversi SKS, dan koordinasi kendala akademik.
+                            <div class="p-3 bg-violet-50/60 dark:bg-violet-950/30 rounded-xl border border-violet-200/60 dark:border-violet-800/40 text-[11px] text-violet-800 dark:text-violet-300 flex items-start gap-2">
+                                <svg class="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Surat rekomendasi ini memuat 3 komitmen resmi pimpinan kampus: dukungan penuh pelaksanaan kegiatan, pengakuan konversi SKS, dan koordinasi kendala akademik.</span>
                             </div>
                         </div>
 
@@ -1579,7 +1582,7 @@ const submit = () => {
                     </div>
 
                     <!-- Sticky Mobile Action Bar for Step 2 -->
-                    <div class="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3">
+                    <div class="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 shadow-lg flex items-center justify-between gap-3">
                         <button
                             type="button"
                             @click="goToStep(1)"
@@ -1619,9 +1622,12 @@ const submit = () => {
                             <button
                                 type="button"
                                 @click="goToStep(2)"
-                                class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline px-3.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 self-start sm:self-auto"
+                                class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline px-3.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 self-start sm:self-auto"
                             >
-                                ✏️ Ubah Data
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                <span>Ubah Data</span>
                             </button>
                         </div>
 
@@ -2063,7 +2069,7 @@ const submit = () => {
                     </div>
 
                     <!-- Sticky Mobile Action Bar for Step 3 -->
-                    <div class="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3">
+                    <div class="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 shadow-lg flex items-center justify-between gap-3">
                         <button
                             type="button"
                             @click="goToStep(2)"

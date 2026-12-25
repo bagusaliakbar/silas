@@ -64,7 +64,10 @@ const doc = props.verification?.document;
                             </div>
                             <div class="flex-1">
                                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 mb-2">
-                                    ⚠️ PERINGATAN INTEGRITAS
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                    <span>PERINGATAN INTEGRITAS</span>
                                 </div>
                                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                                     Integritas Dokumen Tidak Terverifikasi
@@ -99,7 +102,7 @@ const doc = props.verification?.document;
                         />
                         <div class="flex flex-col text-left">
                             <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-tight">
-                                SILAS-TTE
+                                SILAS
                             </span>
                             <span class="text-[9px] font-extrabold tracking-wider uppercase text-amber-600 dark:text-amber-400">
                                 FASILKOM UNSUB
@@ -158,7 +161,10 @@ const doc = props.verification?.document;
                         </div>
                         <div class="flex-1">
                             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 mb-2">
-                                ⚠️ PERINGATAN INTEGRITAS
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <span>PERINGATAN INTEGRITAS</span>
                             </div>
                             <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                                 Integritas Dokumen Tidak Terverifikasi

@@ -87,7 +87,7 @@ const getStatusBadge = (status) => {
                                     Selamat Datang, {{ user.name }}
                                 </h1>
                                 <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
-                                    Sistem Informasi Layanan Akademik & Tanda Tangan Elektronik (SILAS-TTE) Fakultas Ilmu Komputer Universitas Subang.
+                                    Sistem Informasi Layanan Akademik & Tanda Tangan Elektronik (SILAS) Fakultas Ilmu Komputer Universitas Subang.
                                 </p>
 
                                 <!-- Quick Actions in Hero -->

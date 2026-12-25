@@ -60,8 +60,8 @@ const page = usePage();
                             <!-- Navigation Links (Matching Pill Island) -->
                             <div
                                 :class="[
-                                    'items-center p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 gap-1 ms-4 xl:ms-6 h-11',
-                                    $page.props.auth.user?.role === 'mahasiswa' ? 'hidden md:flex' : 'hidden xl:flex'
+                                    'items-center p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 gap-1 ms-2 xl:ms-5 h-11',
+                                    $page.props.auth.user?.role === 'mahasiswa' ? 'hidden md:flex' : 'hidden lg:flex'
                                 ]"
                             >
                                 <!-- Mahasiswa Navigation -->
@@ -365,7 +365,7 @@ const page = usePage();
                         <div
                             :class="[
                                 'items-center gap-2',
-                                $page.props.auth.user?.role === 'mahasiswa' ? 'hidden md:flex' : 'hidden xl:flex'
+                                $page.props.auth.user?.role === 'mahasiswa' ? 'hidden md:flex' : 'hidden lg:flex'
                             ]"
                         >
                             <!-- Quick Command Palette (Ctrl + K) -->
@@ -500,7 +500,7 @@ const page = usePage();
                         <div
                             :class="[
                                 '-me-2 flex items-center gap-2',
-                                $page.props.auth.user?.role === 'mahasiswa' ? 'md:hidden' : 'xl:hidden'
+                                $page.props.auth.user?.role === 'mahasiswa' ? 'md:hidden' : 'lg:hidden'
                             ]"
                         >
                             <CommandPalette />
@@ -536,7 +536,7 @@ const page = usePage();
                 <div
                     :class="[
                         { block: showingNavigationDropdown, hidden: !showingNavigationDropdown },
-                        $page.props.auth.user?.role === 'mahasiswa' ? 'md:hidden' : 'xl:hidden',
+                        $page.props.auth.user?.role === 'mahasiswa' ? 'md:hidden' : 'lg:hidden',
                         'border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 max-h-[80vh] overflow-y-auto'
                     ]"
                 >
@@ -722,13 +722,20 @@ const page = usePage();
             </header>
 
             <!-- Page Content -->
-            <main :class="['py-6', $page.props.auth.user?.role === 'mahasiswa' ? 'pb-24 md:pb-6' : '']">
+            <main
+                :class="[
+                    'py-6',
+                    $page.props.auth.user?.role === 'mahasiswa'
+                        ? (route().current('mahasiswa.letters.create') || route().current('mahasiswa.letters.edit') ? 'pb-20 sm:pb-6' : 'pb-24 md:pb-6')
+                        : ''
+                ]"
+            >
                 <slot />
             </main>
 
-            <!-- Mobile Bottom Navigation Bar (Khusus Mahasiswa di Layar HP) -->
+            <!-- Mobile Bottom Navigation Bar (Khusus Mahasiswa di Layar HP, disembunyikan saat di wizard pengajuan/edit) -->
             <nav
-                v-if="$page.props.auth.user?.role === 'mahasiswa'"
+                v-if="$page.props.auth.user?.role === 'mahasiswa' && !route().current('mahasiswa.letters.create') && !route().current('mahasiswa.letters.edit')"
                 aria-label="Navigasi Bawah Mahasiswa"
                 class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/90 dark:border-slate-800 px-2 py-1.5 shadow-2xl"
             >

@@ -3479,7 +3479,10 @@ const submitLetter = (directSign = false) => {
                                                         @click="activeMbkmStudentIdx = activeMbkmStudentIdx === idx ? null : idx"
                                                         class="text-[10px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 inline-flex items-center gap-1"
                                                     >
-                                                        <span>🔍 Pilih Mahasiswa</span>
+                                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                        </svg>
+                                                        <span>Pilih Mahasiswa</span>
                                                     </button>
                                                 </div>
 

@@ -179,7 +179,7 @@ onUnmounted(() => {
                                     Perhatian
                                 </span>
                                 <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-                                    SILAS-TTE Fasilkom
+                                    SILAS Fasilkom
                                 </span>
                             </div>
                             <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug break-words">

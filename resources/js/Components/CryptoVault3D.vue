@@ -182,7 +182,7 @@ const triggerVerifyPulse = () => {
         <!-- Bottom Caption Bar -->
         <div class="absolute bottom-2.5 inset-x-4 flex items-center justify-between text-[10px] text-slate-300/90 font-mono pointer-events-none">
             <span>FAKULTAS ILMU KOMPUTER</span>
-            <span class="text-cyan-300 font-semibold">SILAS-TTE v2.0</span>
+            <span class="text-cyan-300 font-semibold">SILAS v2.0</span>
         </div>
     </div>
 </template>

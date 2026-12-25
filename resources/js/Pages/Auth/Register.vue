@@ -297,7 +297,7 @@ const submit = () => {
                                     </svg>
                                     Mendaftarkan Akun...
                                 </span>
-                                <span v-else>Daftar Akun SILAS-TTE</span>
+                                <span v-else>Daftar Akun SILAS</span>
                             </PrimaryButton>
                         </div>
                     </form>

@@ -242,7 +242,7 @@ const submitVerifyFile = () => {
                         />
                         <div class="flex flex-col text-left">
                             <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-tight">
-                                SILAS-TTE
+                                SILAS
                             </span>
                             <span class="text-[9px] font-extrabold tracking-wider uppercase text-amber-600 dark:text-amber-400">
                                 FASILKOM UNSUB

@@ -471,7 +471,7 @@ const deleteLetter = () => {
                                     </div>
                                 </div>
 
-                                <!-- STEP 2: Verifikasi Berkas BAAK / TU -->
+                                <!-- STEP 2: Verifikasi Berkas TU Fakultas -->
                                 <div class="flex sm:flex-col items-center sm:text-center gap-3.5 sm:gap-2.5 relative z-10">
                                     <div class="relative shrink-0">
                                         <span
@@ -507,7 +507,7 @@ const deleteLetter = () => {
                                             class="text-xs font-bold leading-snug"
                                             :class="getStepperState(letter).step2 === 'active' ? 'text-amber-700 dark:text-amber-300' : getStepperState(letter).step2 === 'rejected' ? 'text-rose-700 dark:text-rose-300' : 'text-slate-900 dark:text-white'"
                                         >
-                                            Verifikasi BAAK
+                                            Verifikasi TU Fakultas
                                         </div>
                                         <div
                                             class="text-[11px] mt-0.5"
