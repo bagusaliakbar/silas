@@ -822,16 +822,16 @@ const executeDelete = () => {
                                         <span v-else class="text-slate-400 text-[10px] italic">-</span>
                                     </td>
                                     <td class="py-3.5 px-4 text-right">
-                                        <div class="flex items-center justify-end gap-2">
+                                        <div class="flex items-center justify-end gap-1.5 flex-nowrap">
                                             <template v-if="letter.status === 'signed'">
                                                 <a
                                                     v-if="letter.manual_drive_link"
                                                     :href="letter.manual_drive_link"
                                                     target="_blank"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 rounded-lg border border-blue-200 dark:border-blue-800 transition shadow-2xs"
+                                                    class="inline-flex items-center justify-center gap-1 h-7 px-2.5 text-[11px] font-semibold whitespace-nowrap text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 rounded-lg border border-blue-200 dark:border-blue-800 transition shadow-2xs"
                                                     title="Buka Berkas di Google Drive"
                                                 >
-                                                    <svg class="w-3.5 h-3.5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                                    <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                                                         <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-1.41-1.41L13.17 14H8v-2h5.17l-2.58-2.59L12 8l5 5z"/>
                                                     </svg>
                                                     <span>Buka Drive</span>
@@ -839,7 +839,7 @@ const executeDelete = () => {
                                                 <a
                                                     v-else
                                                     :href="route('letters.download', letter.uuid)"
-                                                    class="px-2.5 py-1 text-[11px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-2xs transition"
+                                                    class="inline-flex items-center justify-center h-7 px-2.5 text-[11px] font-semibold whitespace-nowrap text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-2xs transition"
                                                     title="Unduh PDF Resmi"
                                                 >
                                                     Unduh PDF
@@ -851,56 +851,56 @@ const executeDelete = () => {
                                                     type="button"
                                                     @click="archiveOutgoing(letter)"
                                                     :disabled="archivingId === letter.id"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 rounded-lg border border-indigo-200 dark:border-indigo-800 transition shadow-2xs disabled:opacity-50"
+                                                    class="inline-flex items-center justify-center gap-1 h-7 px-2.5 text-[11px] font-semibold whitespace-nowrap text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 rounded-lg border border-indigo-200 dark:border-indigo-800 transition shadow-2xs disabled:opacity-50"
                                                     title="Simpan surat keluar ini ke Pusat Arsip"
                                                 >
-                                                    <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                                                     </svg>
                                                     <span>{{ archivingId === letter.id ? 'Mengarsipkan...' : 'Arsipkan' }}</span>
                                                 </button>
                                                 <span
                                                     v-else
-                                                    class="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg border border-emerald-200 dark:border-emerald-800"
+                                                    class="inline-flex items-center justify-center gap-1 h-7 px-2.5 text-[11px] font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg border border-emerald-200 dark:border-emerald-800"
                                                     title="Surat ini sudah tersimpan di Pusat Arsip"
                                                 >
-                                                    <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg class="w-3 h-3 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                                     </svg>
                                                     <span>Diarsipkan</span>
                                                 </span>
-
-                                                <!-- Tombol Ikon WhatsApp Mahasiswa -->
-                                                <a
-                                                    v-if="letter.user?.role === 'mahasiswa'"
-                                                    :href="getStudentWhatsappUrl(letter)"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    class="w-8 h-8 rounded-lg text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition inline-flex items-center justify-center shadow-2xs"
-                                                    :title="letter.user?.phone ? `Hubungi mahasiswa via WhatsApp (${letter.user.phone})` : 'Hubungi mahasiswa via WhatsApp'"
-                                                    aria-label="Hubungi mahasiswa via WhatsApp"
-                                                >
-                                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z" />
-                                                    </svg>
-                                                </a>
                                             </template>
                                             <Link
                                                 :href="route('letters.show', letter.uuid)"
-                                                class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition"
+                                                class="inline-flex items-center justify-center h-7 px-2.5 text-[11px] font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition"
                                             >
                                                 Lihat Surat
                                             </Link>
+
+                                            <!-- Tombol Ikon WhatsApp Mahasiswa -->
+                                            <a
+                                                v-if="letter.status === 'signed' && letter.user?.role === 'mahasiswa'"
+                                                :href="getStudentWhatsappUrl(letter)"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="w-7 h-7 rounded-lg text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition inline-flex items-center justify-center shrink-0"
+                                                :title="letter.user?.phone ? `Hubungi mahasiswa via WhatsApp (${letter.user.phone})` : 'Hubungi mahasiswa via WhatsApp'"
+                                                aria-label="Hubungi mahasiswa via WhatsApp"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z" />
+                                                </svg>
+                                            </a>
 
                                             <!-- Tombol Hapus Permohonan Surat -->
                                             <button
                                                 type="button"
                                                 @click="confirmDelete(letter)"
-                                                class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition inline-flex items-center justify-center"
+                                                class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition inline-flex items-center justify-center shrink-0"
                                                 title="Hapus Permohonan Surat"
                                                 aria-label="Hapus Permohonan Surat"
                                             >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                 </svg>
                                             </button>
