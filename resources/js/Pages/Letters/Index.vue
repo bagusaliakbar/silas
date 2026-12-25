@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
+import { formatRelativeTime } from '@/Composables/useDateFormat';
 
 const props = defineProps({
     letters: Object,
@@ -93,20 +94,6 @@ const hasActiveFilters = computed(() => {
 
 const isNewStudentRequest = (letter) => {
     return letter.user?.role === 'mahasiswa' && letter.status === 'submitted' && !letter.admin_viewed_at;
-};
-
-const formatRelativeTime = (dateStr) => {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    if (Number.isNaN(date.getTime())) return '';
-    const diffMs = Date.now() - date.getTime();
-    if (diffMs < 60_000) return 'Baru saja';
-    const diffMinutes = Math.floor(diffMs / 60_000);
-    if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
-    const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `${diffHours} jam lalu`;
-    const diffDays = Math.floor(diffHours / 24);
-    return `${diffDays} hari lalu`;
 };
 
 const getStudentWhatsappUrl = (letter) => {

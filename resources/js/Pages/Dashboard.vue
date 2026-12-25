@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import MailDispatch3D from '@/Components/MailDispatch3D.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate, formatRelativeTime } from '@/Composables/useDateFormat';
 
 const props = defineProps({
     user: Object,
@@ -37,29 +38,6 @@ const maxTopTypeCount = computed(() => {
     const items = props.analytics?.topLetterTypes || [];
     return Math.max(1, ...items.map((t) => t.total || 0));
 });
-
-const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
-};
-
-const formatRelativeTime = (dateStr) => {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    if (Number.isNaN(date.getTime())) return '';
-    const diffMs = Date.now() - date.getTime();
-    if (diffMs < 60_000) return 'Baru saja';
-    const diffMinutes = Math.floor(diffMs / 60_000);
-    if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
-    const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `${diffHours} jam lalu`;
-    const diffDays = Math.floor(diffHours / 24);
-    return `${diffDays} hari lalu`;
-};
 
 const getStatusBadge = (status) => {
     switch (status) {
