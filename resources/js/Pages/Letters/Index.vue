@@ -639,7 +639,7 @@ const executeDelete = () => {
                                             </span>
                                         </div>
                                         <div class="text-[10px] text-slate-400 mt-0.5">
-                                            {{ new Date(letter.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}
+                                            {{ new Date(letter.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }} WIB
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4">
