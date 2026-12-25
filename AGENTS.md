@@ -186,3 +186,8 @@ Vue components must have a single root element.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 </laravel-boost-guidelines>
+
+# Git Workflow Rules
+
+- After completing and verifying any code or asset change in this repository, always stage, commit with a clear conventional commit message (in Indonesian, matching repository history), and push to the active remote branch (`origin/main` unless working on another branch).
+- When frontend files change and `public/build` is rebuilt, include the updated `public/build` assets in the commit.
