@@ -851,7 +851,6 @@ const closingLabel = computed(() => isSk.value ? '3. Diktum Penutup & Pengesahan
         <!-- Delete Confirmation Modal -->
         <div v-if="showDeleteModal" class="fixed inset-0 z-50 overflow-y-auto">
             <div
-                @click="closeDeleteModal"
                 class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
             ></div>
 

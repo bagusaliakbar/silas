@@ -555,7 +555,7 @@ const formatFileSize = (bytes) => {
 
         <!-- CREATE MODAL -->
         <div v-if="showCreateModal" class="fixed inset-0 z-50 overflow-y-auto">
-            <div @click="showCreateModal = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div class="relative w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -648,7 +648,7 @@ const formatFileSize = (bytes) => {
 
         <!-- EDIT MODAL -->
         <div v-if="showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
-            <div @click="showEditModal = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div class="relative w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -741,7 +741,7 @@ const formatFileSize = (bytes) => {
 
         <!-- DELETE CONFIRM MODAL -->
         <div v-if="showDeleteModal" class="fixed inset-0 z-50 overflow-y-auto">
-            <div @click="showDeleteModal = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div class="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
                     <div class="flex items-start gap-3">

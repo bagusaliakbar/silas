@@ -39,19 +39,9 @@ watch(
     },
 );
 
-const close = () => {
-    if (props.closeable) {
-        emit('close');
-    }
-};
-
 const closeOnEscape = (e) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && props.show) {
         e.preventDefault();
-
-        if (props.show) {
-            close();
-        }
     }
 };
 
@@ -94,7 +84,6 @@ const maxWidthClass = computed(() => {
                 <div
                     v-show="show"
                     class="fixed inset-0 transform transition-all"
-                    @click="close"
                 >
                     <div
                         class="absolute inset-0 bg-gray-500 opacity-75 dark:bg-gray-900"

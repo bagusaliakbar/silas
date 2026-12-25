@@ -31,7 +31,6 @@ const emit = defineEmits(['close']);
     <div v-if="show" class="fixed inset-0 z-50 overflow-y-auto">
         <!-- Backdrop -->
         <div
-            @click="emit('close')"
             class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         ></div>
 
