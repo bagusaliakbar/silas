@@ -26,39 +26,6 @@ const form = useForm({
 const showPassword = ref(false);
 const focusedField = ref(null); // 'login' | 'password' | null
 
-// 3D Interactive Card Tilt State
-const cardRef = ref(null);
-const tiltX = ref(0);
-const tiltY = ref(0);
-const glareX = ref(50);
-const glareY = ref(30);
-const isHoveringCard = ref(false);
-
-const handleCardMouseMove = (e) => {
-    if (!cardRef.value) return;
-    const rect = cardRef.value.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    // Smooth 3D tilt angles
-    tiltY.value = ((x - centerX) / centerX) * 8;
-    tiltX.value = -((y - centerY) / centerY) * 7;
-
-    glareX.value = (x / rect.width) * 100;
-    glareY.value = (y / rect.height) * 100;
-    isHoveringCard.value = true;
-};
-
-const handleCardMouseLeave = () => {
-    tiltX.value = 0;
-    tiltY.value = 0;
-    glareX.value = 50;
-    glareY.value = 30;
-    isHoveringCard.value = false;
-};
-
 // 3D Guardian / Lock Core tracking angle when typing username
 const lookAngleY = computed(() => {
     if (focusedField.value === 'login') {
@@ -68,7 +35,7 @@ const lookAngleY = computed(() => {
     if (focusedField.value === 'password') {
         return showPassword.value ? 12 : 0;
     }
-    return tiltY.value * 1.6;
+    return 0;
 });
 
 const lookAngleX = computed(() => {
@@ -78,7 +45,7 @@ const lookAngleX = computed(() => {
     if (focusedField.value === 'password') {
         return showPassword.value ? -8 : 6; // Slightly tilts head up when closing eyes
     }
-    return tiltX.value * 1.4;
+    return 0;
 });
 
 // Eye pupil horizontal offset when typing username
@@ -269,39 +236,22 @@ const submit = () => {
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: 3D INTERACTIVE LOGIN FORM CARD (5 Cols) -->
-            <div
-                ref="cardRef"
-                @mousemove="handleCardMouseMove"
-                @mouseleave="handleCardMouseLeave"
-                class="lg:col-span-5 login-perspective-wrapper flex"
-            >
+            <!-- RIGHT COLUMN: LOGIN FORM CARD (5 Cols) -->
+            <div class="lg:col-span-5 flex">
                 <div
-                    class="login-3d-card w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between relative"
+                    class="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between relative transition-colors duration-300"
                     :class="{
                         'ring-2 ring-blue-500/25 border-blue-300 dark:border-blue-800': focusedField === 'login',
                         'ring-2 ring-indigo-500/30 border-indigo-300 dark:border-indigo-800': focusedField === 'password',
                     }"
-                    :style="{
-                        transform: `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
-                    }"
                 >
-                    <!-- Dynamic 3D Specular Glare Overlay -->
-                    <div
-                        class="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden transition-opacity duration-300 z-0"
-                        :style="{
-                            opacity: isHoveringCard || focusedField ? 1 : 0,
-                            background: `radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(59, 130, 246, 0.09), rgba(99, 102, 241, 0.04) 40%, transparent 75%)`,
-                        }"
-                    ></div>
-
-                    <!-- Floating Ambient 3D Corner Orbs inside Card -->
+                    <!-- Floating Ambient Corner Orbs inside Card -->
                     <div class="pointer-events-none absolute -top-6 -right-6 w-28 h-28 rounded-full bg-blue-500/10 blur-2xl"></div>
                     <div class="pointer-events-none absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-indigo-500/10 blur-2xl"></div>
 
-                    <div class="relative z-10 preserve-3d">
+                    <div class="relative z-10">
                         <!-- 3D REACTIVE SECURITY CORE & HEADER -->
-                        <div class="mb-6 flex items-center justify-between gap-4 layer-z-30">
+                        <div class="mb-6 flex items-center justify-between gap-4">
                             <div>
                                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase mb-2 transition-colors duration-300"
                                     :class="[
@@ -379,18 +329,15 @@ const submit = () => {
                         <!-- Flash / Session Status -->
                         <div
                             v-if="status"
-                            class="mb-4 text-xs font-semibold p-3 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 layer-z-20"
+                            class="mb-4 text-xs font-semibold p-3 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                         >
                             {{ status }}
                         </div>
 
-                        <!-- Login Form with 3D Elevating Fields -->
-                        <form @submit.prevent="submit" class="space-y-4 preserve-3d">
+                        <!-- Login Form -->
+                        <form @submit.prevent="submit" class="space-y-4">
                             <!-- NPM / Username Input -->
-                            <div
-                                class="field-3d-layer rounded-2xl transition-all duration-300"
-                                :class="{ 'field-3d-active': focusedField === 'login' }"
-                            >
+                            <div class="rounded-2xl transition-colors duration-300">
                                 <div class="flex items-center justify-between">
                                     <InputLabel for="login" value="NPM / NIDN / Username" class="text-xs font-bold" />
                                     <span
@@ -429,10 +376,7 @@ const submit = () => {
                             </div>
 
                             <!-- Password Input with Show/Hide Toggle -->
-                            <div
-                                class="field-3d-layer rounded-2xl transition-all duration-300"
-                                :class="{ 'field-3d-active-indigo': focusedField === 'password' }"
-                            >
+                            <div class="rounded-2xl transition-colors duration-300">
                                 <div class="flex items-center justify-between">
                                     <InputLabel for="password" value="Kata Sandi" class="text-xs font-bold" />
                                 </div>
@@ -477,7 +421,7 @@ const submit = () => {
                             </div>
 
                             <!-- Remember Me -->
-                            <div class="flex items-center justify-between pt-1 layer-z-15">
+                            <div class="flex items-center justify-between pt-1">
                                 <label class="flex items-center cursor-pointer">
                                     <Checkbox
                                         name="remember"
@@ -490,10 +434,10 @@ const submit = () => {
                                 </label>
                             </div>
 
-                            <!-- 3D Tactile Submit Button -->
-                            <div class="pt-2 layer-z-25">
+                            <!-- Tactile Submit Button -->
+                            <div class="pt-2">
                                 <PrimaryButton
-                                    class="btn-3d-push w-full justify-center py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-xs font-bold text-white shadow-lg shadow-blue-700/25 hover:shadow-blue-700/35 transition disabled:opacity-50"
+                                    class="w-full justify-center py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-xs font-bold text-white shadow-lg shadow-blue-700/25 hover:shadow-blue-700/35 transition disabled:opacity-50"
                                     :class="{ 'opacity-25': form.processing }"
                                     :disabled="form.processing"
                                 >
@@ -511,7 +455,7 @@ const submit = () => {
                     </div>
 
                     <!-- Card Footer: Register & Quick Document Verification Link -->
-                    <div class="relative z-10 mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3 layer-z-15">
+                    <div class="relative z-10 mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
                         <p class="text-xs text-center text-slate-500">
                             Belum memiliki akun mahasiswa?
                             <Link
@@ -554,77 +498,6 @@ const submit = () => {
 .bento-card:hover {
     transform: translateY(-4px) rotateX(3deg) rotateY(-2deg);
     box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.08);
-}
-
-.login-perspective-wrapper {
-    perspective: 1100px;
-}
-
-.login-3d-card {
-    transform-style: preserve-3d;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-    will-change: transform;
-}
-
-.preserve-3d {
-    transform-style: preserve-3d;
-}
-
-/* 3D Z-Axis Depth Layers */
-.layer-z-15 {
-    transform: translateZ(14px);
-}
-.layer-z-20 {
-    transform: translateZ(20px);
-}
-.layer-z-25 {
-    transform: translateZ(26px);
-}
-.layer-z-30 {
-    transform: translateZ(32px);
-}
-
-/* Interactive 3D Input Pop on Focus */
-.field-3d-layer {
-    transform: translateZ(12px);
-    transform-style: preserve-3d;
-}
-.field-3d-active {
-    transform: translateZ(28px) scale(1.015);
-    padding: 10px 12px;
-    margin: -10px -12px;
-    background: rgba(239, 246, 255, 0.55);
-    box-shadow: 0 14px 28px -10px rgba(37, 99, 235, 0.18);
-}
-:global(.dark) .field-3d-active,
-.dark .field-3d-active {
-    background: rgba(30, 58, 138, 0.25) !important;
-    box-shadow: 0 14px 28px -10px rgba(30, 58, 138, 0.35) !important;
-}
-
-.field-3d-active-indigo {
-    transform: translateZ(28px) scale(1.015);
-    padding: 10px 12px;
-    margin: -10px -12px;
-    background: rgba(238, 242, 255, 0.6);
-    box-shadow: 0 14px 28px -10px rgba(79, 70, 229, 0.2);
-}
-:global(.dark) .field-3d-active-indigo,
-.dark .field-3d-active-indigo {
-    background: rgba(49, 46, 129, 0.3) !important;
-    box-shadow: 0 14px 28px -10px rgba(49, 46, 129, 0.4) !important;
-}
-
-/* 3D Tactile Button */
-.btn-3d-push {
-    transform: translateZ(24px);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-.btn-3d-push:hover:not(:disabled) {
-    transform: translateZ(34px) translateY(-2px);
-}
-.btn-3d-push:active:not(:disabled) {
-    transform: translateZ(14px) translateY(1px);
 }
 
 /* ============================================================
