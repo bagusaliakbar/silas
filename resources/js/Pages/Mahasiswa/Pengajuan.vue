@@ -1656,25 +1656,33 @@ const submit = () => {
                                     2. Identitas Mahasiswa
                                 </div>
                                 <div class="space-y-2 text-xs">
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-500">Nama Lengkap Mahasiswa:</span>
-                                        <span class="font-bold text-slate-900 dark:text-white">{{ form.student_name }}</span>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">Nama Lengkap:</span>
+                                        <span class="font-bold text-slate-900 dark:text-white text-right">{{ form.student_name }}</span>
                                     </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-500">Nomor Pokok Mahasiswa (NPM):</span>
-                                        <span class="font-mono text-slate-900 dark:text-white">{{ form.npm }}</span>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">NPM:</span>
+                                        <span class="font-mono text-slate-900 dark:text-white text-right">{{ form.npm }}</span>
                                     </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-500">Program Studi:</span>
-                                        <span class="text-slate-900 dark:text-white">{{ form.study_program }}</span>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">Program Studi:</span>
+                                        <span class="text-slate-900 dark:text-white text-right">{{ form.study_program }}</span>
                                     </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-500">Semester Aktif / TA:</span>
-                                        <span class="text-slate-900 dark:text-white">Semester {{ form.semester }} ({{ form.academic_year }})</span>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">Semester / TA:</span>
+                                        <span class="text-slate-900 dark:text-white text-right">Semester {{ form.semester }} ({{ form.academic_year }})</span>
                                     </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-slate-500">Alamat Lengkap (Domisili):</span>
-                                        <span class="text-slate-900 dark:text-white truncate max-w-[200px]">{{ form.address || '-' }}</span>
+                                    <div v-if="form.birth_place || form.birth_date" class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">Tempat, Tgl Lahir:</span>
+                                        <span class="text-slate-900 dark:text-white text-right">{{ [form.birth_place, form.birth_date].filter(Boolean).join(', ') }}</span>
+                                    </div>
+                                    <div class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">Alamat Domisili:</span>
+                                        <span class="text-slate-900 dark:text-white text-right max-w-[200px]">{{ form.address || '-' }}</span>
+                                    </div>
+                                    <div v-if="form.purpose" class="flex justify-between gap-2">
+                                        <span class="text-slate-500 shrink-0">Keperluan Surat:</span>
+                                        <span class="font-semibold text-slate-900 dark:text-white text-right">{{ form.purpose }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1716,12 +1724,18 @@ const submit = () => {
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_agency }}</strong>
                                     </div>
                                     <div>
+                                        <span class="text-slate-500 block text-[11px]">Alamat / Kota Instansi Tujuan:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_city || 'Tempat' }}</strong>
+                                    </div>
+                                    <div>
                                         <span class="text-slate-500 block text-[11px]">Durasi & Periode Pelaksanaan Magang:</span>
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.internship_duration }} ({{ form.extra_data.start_date }} s/d {{ form.extra_data.end_date }})</strong>
                                     </div>
                                     <div>
                                         <span class="text-slate-500 block text-[11px]">Anggota Kelompok Mahasiswa:</span>
-                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.group_members?.length ? form.extra_data.group_members.length + ' orang' : 'Hanya Pemohon (Individu)' }}</strong>
+                                        <strong class="text-slate-900 dark:text-white">
+                                            {{ form.extra_data.group_members?.length ? `Pemohon + ${form.extra_data.group_members.length} rekan` : 'Hanya Pemohon (Individu)' }}
+                                        </strong>
                                     </div>
                                 </div>
 
@@ -1736,12 +1750,22 @@ const submit = () => {
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.lecturer_name }}</strong>
                                     </div>
                                     <div>
+                                        <span class="text-slate-500 block text-[11px]">Tujuan Penerima Surat (Kepada Yth.):</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_recipient }}</strong>
+                                    </div>
+                                    <div>
                                         <span class="text-slate-500 block text-[11px]">Instansi / Perusahaan Objek Observasi:</span>
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_agency }}</strong>
                                     </div>
                                     <div>
-                                        <span class="text-slate-500 block text-[11px]">Tujuan Penerima Surat (Kepada Yth.):</span>
-                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_recipient }}</strong>
+                                        <span class="text-slate-500 block text-[11px]">Alamat / Kota Instansi Tujuan:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_city || 'Tempat' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 block text-[11px]">Anggota Kelompok Observasi:</span>
+                                        <strong class="text-slate-900 dark:text-white">
+                                            {{ form.extra_data.group_members?.length ? `Pemohon + ${form.extra_data.group_members.length} rekan` : 'Hanya Pemohon (Individu)' }}
+                                        </strong>
                                     </div>
                                 </div>
 
@@ -1752,12 +1776,16 @@ const submit = () => {
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.thesis_title }}</strong>
                                     </div>
                                     <div>
+                                        <span class="text-slate-500 block text-[11px]">Tujuan Penerima Surat (Kepada Yth.):</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_recipient }}</strong>
+                                    </div>
+                                    <div>
                                         <span class="text-slate-500 block text-[11px]">Instansi / Objek Lokasi Penelitian:</span>
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_agency }}</strong>
                                     </div>
                                     <div>
-                                        <span class="text-slate-500 block text-[11px]">Tujuan Penerima Surat (Kepada Yth.):</span>
-                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_recipient }}</strong>
+                                        <span class="text-slate-500 block text-[11px]">Alamat / Kota Instansi Tujuan:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_city || 'Tempat' }}</strong>
                                     </div>
                                 </div>
 
@@ -1773,7 +1801,11 @@ const submit = () => {
                                     </div>
                                     <div>
                                         <span class="text-slate-500 block text-[11px]">Rentang Tanggal Ujian:</span>
-                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.exam_dates }}</strong>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.exam_dates || '-' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 block text-[11px]">Alamat / Kota Instansi Tujuan:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_city || 'Tempat' }}</strong>
                                     </div>
                                     <div>
                                         <span class="text-slate-500 block text-[11px]">Jadwal Mata Kuliah Ujian:</span>
@@ -1832,8 +1864,12 @@ const submit = () => {
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.defense_grade }} ({{ form.extra_data.defense_result }})</strong>
                                     </div>
                                     <div>
-                                        <span class="text-slate-500 block text-[11px]">Hari & Tanggal Yudisium & Predikat:</span>
-                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.yudisium_predicate }}</strong>
+                                        <span class="text-slate-500 block text-[11px]">Hari & Tanggal Yudisium:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.yudisium_date_text || '-' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 block text-[11px]">Predikat Kelulusan Yudisium:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.yudisium_predicate || '-' }}</strong>
                                     </div>
                                 </div>
 
@@ -1849,7 +1885,9 @@ const submit = () => {
                                     </div>
                                     <div>
                                         <span class="text-slate-500 block text-[11px]">Pangkat / Instansi Orang Tua:</span>
-                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.parent_rank }} ({{ form.extra_data.parent_institution }})</strong>
+                                        <strong class="text-slate-900 dark:text-white">
+                                            {{ [form.extra_data.parent_rank, form.extra_data.parent_institution].filter(Boolean).join(' • ') || '-' }}
+                                        </strong>
                                     </div>
                                 </div>
 
@@ -1887,6 +1925,14 @@ const submit = () => {
                                         <span class="text-slate-500 block text-[11px]">Judul Penelitian / Skripsi:</span>
                                         <strong class="text-slate-900 dark:text-white">{{ form.extra_data.thesis_title }}</strong>
                                     </div>
+                                    <div>
+                                        <span class="text-slate-500 block text-[11px]">Tujuan Penerima Surat (Kepada Yth.):</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_recipient || '-' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 block text-[11px]">Alamat / Kota Instansi Tujuan:</span>
+                                        <strong class="text-slate-900 dark:text-white">{{ form.extra_data.target_city || 'Tempat' }}</strong>
+                                    </div>
                                 </div>
 
                                 <!-- Keterangan Umum / Lainnya -->
@@ -1896,6 +1942,86 @@ const submit = () => {
                                         <strong class="text-slate-900 dark:text-white">{{ form.purpose || 'Administrasi Akademik' }}</strong>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Block 4: Daftar Rekan / Anggota Kelompok (Observasi & Magang MBKM) -->
+                        <div
+                            v-if="(selectedType?.code === 'observasi_matkul' || selectedType?.code === 'pengantar_magang') && form.extra_data.group_members?.length > 0"
+                            class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3"
+                        >
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-[11px] font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wide">
+                                    4. Daftar Rekan / Anggota Kelompok ({{ form.extra_data.group_members.length + 1 }} Mahasiswa)
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-500">
+                                    Pemohon utama otomatis tercantum sebagai No. 1 pada lampiran surat.
+                                </span>
+                            </div>
+
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                            <th class="py-2.5 px-3 w-12">No.</th>
+                                            <th class="py-2.5 px-3">Nama Lengkap Mahasiswa</th>
+                                            <th class="py-2.5 px-3">NPM</th>
+                                            <th v-if="selectedType?.code === 'observasi_matkul'" class="py-2.5 px-3">Alamat Domisili</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                        <tr class="bg-blue-50/40 dark:bg-blue-950/20">
+                                            <td class="py-2.5 px-3 font-bold text-blue-700 dark:text-blue-400">1</td>
+                                            <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white uppercase">
+                                                {{ form.student_name }}
+                                                <span class="ms-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold normal-case bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">Pemohon</span>
+                                            </td>
+                                            <td class="py-2.5 px-3 font-mono text-slate-800 dark:text-slate-200">{{ form.npm }}</td>
+                                            <td v-if="selectedType?.code === 'observasi_matkul'" class="py-2.5 px-3 text-slate-700 dark:text-slate-300">{{ form.address || '-' }}</td>
+                                        </tr>
+                                        <tr v-for="(member, idx) in form.extra_data.group_members" :key="idx">
+                                            <td class="py-2.5 px-3 font-semibold text-slate-500">{{ idx + 2 }}</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white uppercase">{{ member.name || '-' }}</td>
+                                            <td class="py-2.5 px-3 font-mono text-slate-800 dark:text-slate-200 uppercase">{{ member.npm || '-' }}</td>
+                                            <td v-if="selectedType?.code === 'observasi_matkul'" class="py-2.5 px-3 text-slate-700 dark:text-slate-300 uppercase">{{ member.address || '-' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Block 4: Daftar Jadwal Mata Kuliah Ujian -->
+                        <div
+                            v-if="selectedType?.code === 'izin_mengikuti_ujian' && form.extra_data.exam_schedules?.length > 0"
+                            class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3"
+                        >
+                            <div class="text-[11px] font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wide">
+                                4. Daftar Jadwal Mata Kuliah Ujian ({{ form.extra_data.exam_schedules.length }} Mata Kuliah)
+                            </div>
+
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                            <th class="py-2.5 px-3 w-12">No.</th>
+                                            <th class="py-2.5 px-3">Mata Kuliah</th>
+                                            <th class="py-2.5 px-3">Kelas</th>
+                                            <th class="py-2.5 px-3">Hari / Tanggal</th>
+                                            <th class="py-2.5 px-3">Waktu</th>
+                                            <th class="py-2.5 px-3">Ruang</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                        <tr v-for="(sch, idx) in form.extra_data.exam_schedules" :key="idx">
+                                            <td class="py-2.5 px-3 font-semibold text-slate-500">{{ idx + 1 }}</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">{{ sch.course_name || '-' }}</td>
+                                            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">{{ sch.class_name || '-' }}</td>
+                                            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">{{ sch.date || '-' }}</td>
+                                            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">{{ sch.time || '-' }}</td>
+                                            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">{{ sch.room || '-' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
 
