@@ -322,13 +322,13 @@ const formatDate = (dateStr) => {
                                                 v-if="letter.document?.verification_token"
                                                 :href="route('documents.verify', letter.document.verification_token)"
                                                 target="_blank"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition"
-                                                title="Periksa Validasi Sertifikat Digital & QR Code"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition"
+                                                title="Buka Halaman Verifikasi Keabsahan & QR Code"
                                             >
                                                 <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                 </svg>
-                                                <span>Cek QR</span>
+                                                <span>Cek Keabsahan QR</span>
                                             </a>
                                         </div>
                                     </td>
