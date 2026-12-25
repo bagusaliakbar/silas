@@ -411,8 +411,18 @@ class LetterController extends Controller
 
         // Update Document if exists
         if ($letter->document) {
+            $effectiveSignedPath = $storedPath ?: ($driveLink ? null : $letter->document->signed_file_path);
+            $sha256Signed = $letter->document->sha256_signed;
+
+            if ($effectiveSignedPath && Storage::disk('local')->exists($effectiveSignedPath)) {
+                $sha256Signed = hash_file('sha256', Storage::disk('local')->path($effectiveSignedPath));
+            } elseif (! $effectiveSignedPath) {
+                $sha256Signed = null;
+            }
+
             $letter->document->update([
-                'signed_file_path' => $storedPath ?: $letter->document->signed_file_path,
+                'signed_file_path' => $effectiveSignedPath,
+                'sha256_signed' => $sha256Signed,
                 'status' => 'signed',
                 'signed_at' => now(),
                 'signing_method' => 'manual_stamp',

@@ -4,7 +4,9 @@ use App\Models\LetterRequest;
 use App\Models\LetterType;
 use App\Models\User;
 use App\Services\AcademicLetterService;
+use App\Services\VerificationService;
 use Database\Seeders\LetterTypeSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -782,4 +784,42 @@ test('letter number uses max sequence plus one even after deletions and resets o
 
     $this->travelTo(Carbon::create(2027, 1, 1, 8, 0, 0));
     expect($service->generateLetterNumber($draft))->toBe('001/PD.1.2/FIK-US/I/2027');
+});
+
+test('uploading manual signed letter computes sha256_signed and passes verification', function () {
+    $admin = User::factory()->create([
+        'name' => 'Admin TU',
+        'role' => 'admin',
+    ]);
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
+
+    $this->actingAs($admin)->post(route('letters.store'), [
+        'letter_type_id' => $letterType->id,
+        'student_name' => 'Luna Amella Wardhani',
+        'npm' => 'D1A260029',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 1,
+        'academic_year' => '2026/2027',
+    ])->assertRedirect();
+
+    $letter = LetterRequest::where('npm', 'D1A260029')->latest('id')->first();
+    expect($letter)->not->toBeNull()
+        ->and($letter->document)->not->toBeNull();
+
+    $uploadedFile = UploadedFile::fake()->create('signed-manual.pdf', 10, 'application/pdf');
+
+    $this->actingAs($admin)
+        ->post(route('letters.upload-manual-signed', $letter->uuid), [
+            'signed_file' => $uploadedFile,
+        ])
+        ->assertRedirect();
+
+    $document = $letter->document->fresh();
+    expect($document->signing_method)->toBe('manual_stamp')
+        ->and($document->signed_file_path)->not->toBeNull()
+        ->and($document->sha256_signed)->toBe(hash_file('sha256', Storage::disk('local')->path($document->signed_file_path)));
+
+    $verification = app(VerificationService::class)->verifyByToken($document->verification_token);
+    expect($verification['is_intact'])->toBeTrue()
+        ->and($verification['tamper_detected'])->toBeFalse();
 });
