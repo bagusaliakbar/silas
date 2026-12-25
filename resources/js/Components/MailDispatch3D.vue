@@ -1,370 +1,370 @@
 <script setup>
 import { ref } from 'vue';
 
-const props = defineProps({
+defineProps({
     compact: {
         type: Boolean,
         default: false,
     },
 });
 
-const sceneRef = ref(null);
-const rotateX = ref(12);
-const rotateY = ref(-16);
-const isHovered = ref(false);
-const isSendingBurst = ref(false);
+const uid = Math.random().toString(36).slice(2, 8);
+const sigGradId = `sigGrad-${uid}`;
+const sigPathId = `sigPath-${uid}`;
 
-const handleMouseMove = (e) => {
-    if (!sceneRef.value) return;
-    const rect = sceneRef.value.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+const replayKey = ref(0);
+const isPulsing = ref(false);
 
-    // Smooth 3D tilt based on cursor position
-    rotateY.value = ((x - centerX) / centerX) * 22;
-    rotateX.value = -((y - centerY) / centerY) * 18;
-};
-
-const handleMouseLeave = () => {
-    isHovered.value = false;
-    rotateX.value = 12;
-    rotateY.value = -16;
-};
-
-const triggerBurst = () => {
-    if (isSendingBurst.value) return;
-    isSendingBurst.value = true;
-    setTimeout(() => {
-        isSendingBurst.value = false;
-    }, 1800);
+const replayAnimation = () => {
+    replayKey.value += 1;
+    isPulsing.value = false;
+    requestAnimationFrame(() => {
+        isPulsing.value = true;
+        setTimeout(() => {
+            isPulsing.value = false;
+        }, 700);
+    });
 };
 </script>
 
 <template>
     <div
-        ref="sceneRef"
-        @mousemove="handleMouseMove"
-        @mouseenter="isHovered = true"
-        @mouseleave="handleMouseLeave"
-        @click="triggerBurst"
-        class="mail-3d-wrapper select-none cursor-pointer relative flex items-center justify-center"
-        :class="compact ? 'w-44 h-36 sm:w-52 sm:h-40' : 'w-56 h-44 sm:w-64 sm:h-48'"
-        title="Klik untuk simulasi pengiriman surat TTE"
+        @click="replayAnimation"
+        class="live-esign-wrapper select-none cursor-pointer relative flex items-center justify-center"
+        :class="compact ? 'w-44 h-40 sm:w-52 sm:h-44' : 'w-56 h-48 sm:w-64 sm:h-52'"
+        title="Klik untuk memutar ulang animasi TTE"
     >
-        <!-- Ambient Hologram Base Pedestal -->
-        <div class="pedestal-glow absolute bottom-2 w-36 h-8 rounded-full bg-cyan-400/20 blur-xl pointer-events-none"></div>
-        <div class="pedestal-ring absolute bottom-3 w-32 h-7 rounded-full border border-cyan-400/40 pointer-events-none"></div>
-        <div class="pedestal-ring-inner absolute bottom-4 w-24 h-5 rounded-full border border-dashed border-blue-300/40 pointer-events-none"></div>
+        <!-- Ambient Aurora Glows -->
+        <div class="aurora-a pointer-events-none absolute w-40 h-40 rounded-full bg-cyan-400/20 blur-3xl -translate-x-8 -translate-y-3"></div>
+        <div class="aurora-b pointer-events-none absolute w-40 h-40 rounded-full bg-indigo-500/25 blur-3xl translate-x-10 translate-y-6"></div>
 
-        <!-- 3D Perspective Stage -->
-        <div
-            class="scene-3d relative w-full h-full flex items-center justify-center"
-            :style="{
-                transform: `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-            }"
-        >
-            <!-- Orbiting Digital Trajectory Ring -->
-            <div class="orbit-ring absolute w-40 h-40 rounded-full border border-cyan-400/25 pointer-events-none">
-                <span class="orbit-dot absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#22d3ee]"></span>
-                <span class="orbit-dot-2 absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_#818cf8]"></span>
-            </div>
+        <!-- Subtle Click Replay Ripple -->
+        <span
+            v-if="isPulsing"
+            class="click-ripple pointer-events-none absolute w-8 h-8 rounded-full border-2 border-sky-300/75"
+        ></span>
 
-            <!-- Floating 3D Assembly -->
-            <div class="floating-rig relative w-32 h-24" :class="{ 'burst-send': isSendingBurst }">
-                <!-- Back Shadow Plate -->
-                <div class="envelope-shadow absolute inset-0 rounded-xl bg-blue-950/80 blur-md"></div>
+        <!-- Floating Twinkling Sparkles -->
+        <span class="sparkle-twinkle pointer-events-none absolute left-[12%] top-[18%] w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"></span>
+        <span class="sparkle-twinkle-delay pointer-events-none absolute right-[10%] top-[24%] w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]"></span>
+        <span class="sparkle-twinkle pointer-events-none absolute right-[16%] bottom-[16%] w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_10px_#6ee7b7]"></span>
 
-                <!-- 3D Envelope Back Layer -->
-                <div class="envelope-back absolute inset-0 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-900 border border-blue-400/40 shadow-lg"></div>
+        <!-- Scale wrapper for compact mode -->
+        <div :class="compact ? 'scale-[0.82]' : 'scale-100'" class="transition-transform duration-300">
+            <!-- Floating Official Document Assembly -->
+            <div :key="replayKey" class="esign-card-wrap relative w-[156px] h-[186px]">
+                <!-- Soft under-shadow -->
+                <div class="pointer-events-none absolute -bottom-3 inset-x-4 h-6 rounded-full bg-cyan-400/25 blur-xl"></div>
 
-                <!-- Official Letter Sheet Rising Out of Envelope (3D Z-Translated) -->
-                <div class="letter-sheet absolute left-2.5 right-2.5 -top-7 h-24 rounded-lg bg-gradient-to-b from-white via-slate-50 to-blue-50 p-2.5 shadow-xl border border-blue-200/80 flex flex-col justify-between">
-                    <!-- Mini Header Kop Fasilkom -->
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-1">
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shadow-2xs"></span>
-                            <div class="space-y-0.5">
-                                <div class="w-10 h-1 rounded-full bg-slate-700"></div>
-                                <div class="w-7 h-0.5 rounded-full bg-slate-400"></div>
-                            </div>
+                <!-- Frosted White-to-Sky Document Card -->
+                <div class="relative w-full h-full rounded-2xl bg-gradient-to-br from-white via-slate-50 to-sky-50/95 border border-white/80 shadow-[0_24px_48px_-14px_rgba(2,6,23,0.75)] p-3.5 flex flex-col justify-between overflow-hidden">
+                    <div class="sheen-layer"></div>
+
+                    <!-- Mini Kop Surat -->
+                    <div class="relative z-10 flex items-center gap-2 pb-2 border-b border-slate-200/80">
+                        <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-amber-500 shadow-sm flex items-center justify-center shrink-0">
+                            <div class="w-2.5 h-2.5 rounded-full border-2 border-white/90"></div>
+                        </div>
+                        <div class="space-y-1 flex-1">
+                            <div class="h-1.5 w-4/5 rounded-full bg-slate-800/85"></div>
+                            <div class="h-1 w-3/5 rounded-full bg-slate-400/75"></div>
                         </div>
                     </div>
 
-                    <!-- Mini Document Skeleton Lines -->
-                    <div class="space-y-1 my-1">
-                        <div class="w-full h-1 rounded-full bg-slate-300"></div>
-                        <div class="w-5/6 h-1 rounded-full bg-slate-300"></div>
-                        <div class="w-4/6 h-1 rounded-full bg-slate-200"></div>
+                    <!-- Document Skeleton Lines -->
+                    <div class="relative z-10 space-y-1.5 my-1">
+                        <div class="h-1.5 w-full rounded-full bg-slate-300/90"></div>
+                        <div class="h-1.5 w-11/12 rounded-full bg-slate-300/80"></div>
+                        <div class="h-1.5 w-4/5 rounded-full bg-slate-200/95"></div>
+                        <div class="h-1.5 w-2/3 rounded-full bg-slate-200/75"></div>
                     </div>
 
-                    <!-- Mini QR Code & Crypto Signature Stamp -->
-                    <div class="flex items-center justify-between pt-0.5">
-                        <div class="flex items-center gap-1">
-                            <div class="w-3.5 h-3.5 rounded-xs bg-slate-800 p-0.5 grid grid-cols-2 gap-0.5">
-                                <span class="bg-white rounded-[0.5px]"></span>
-                                <span class="bg-cyan-400 rounded-[0.5px]"></span>
-                                <span class="bg-cyan-400 rounded-[0.5px]"></span>
-                                <span class="bg-white rounded-[0.5px]"></span>
-                            </div>
-                            <div class="w-6 h-0.5 rounded-full bg-emerald-500"></div>
+                    <!-- QR Code & Live Animated Signature -->
+                    <div class="relative z-10 pt-1.5 flex items-end justify-between gap-2">
+                        <!-- Mini 3x3 QR Code Matrix -->
+                        <div class="w-8 h-8 rounded-md bg-slate-900 p-1 grid grid-cols-3 gap-0.5 shrink-0 shadow-xs">
+                            <span class="bg-white rounded-[1px]"></span>
+                            <span class="bg-cyan-400 rounded-[1px]"></span>
+                            <span class="bg-white rounded-[1px]"></span>
+                            <span class="bg-cyan-400 rounded-[1px]"></span>
+                            <span class="bg-slate-700 rounded-[1px]"></span>
+                            <span class="bg-white rounded-[1px]"></span>
+                            <span class="bg-white rounded-[1px]"></span>
+                            <span class="bg-cyan-400 rounded-[1px]"></span>
+                            <span class="bg-white rounded-[1px]"></span>
                         </div>
-                        <div class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center shadow-xs">
-                            <svg class="w-2.5 h-2.5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+
+                        <!-- Live Cursive SVG Signature -->
+                        <div class="flex-1 flex flex-col items-end">
+                            <svg viewBox="0 0 92 34" class="w-[82px] h-[30px] overflow-visible">
+                                <defs>
+                                    <linearGradient :id="sigGradId" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#1d4ed8" />
+                                        <stop offset="55%" stop-color="#4f46e5" />
+                                        <stop offset="100%" stop-color="#06b6d4" />
+                                    </linearGradient>
+                                </defs>
+                                <path
+                                    :id="sigPathId"
+                                    class="esign-sig-path"
+                                    pathLength="100"
+                                    d="M4,24 C10,6 18,4 16,22 C15,28 24,14 29,12 C32,11 28,25 35,23 C42,21 44,9 48,14 C51,18 48,25 56,22 C63,19 67,13 73,16 C79,19 82,18 88,15"
+                                    fill="none"
+                                    :stroke="`url(#${sigGradId})`"
+                                    stroke-width="2.4"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <!-- Moving Luminous Pen Tip -->
+                                <g class="esign-pen-dot">
+                                    <circle r="4.5" fill="rgba(56,189,248,0.35)">
+                                        <animateMotion
+                                            dur="4.8s"
+                                            repeatCount="indefinite"
+                                            keyPoints="0;0;1;1;1"
+                                            keyTimes="0;0.08;0.46;0.84;1"
+                                            calcMode="spline"
+                                            keySplines="0 0 1 1;0.35 0 0.2 1;0 0 1 1;0 0 1 1"
+                                        >
+                                            <mpath :href="`#${sigPathId}`" />
+                                        </animateMotion>
+                                    </circle>
+                                    <circle r="2.2" fill="#0ea5e9" stroke="#ffffff" stroke-width="0.9">
+                                        <animateMotion
+                                            dur="4.8s"
+                                            repeatCount="indefinite"
+                                            keyPoints="0;0;1;1;1"
+                                            keyTimes="0;0.08;0.46;0.84;1"
+                                            calcMode="spline"
+                                            keySplines="0 0 1 1;0.35 0 0.2 1;0 0 1 1;0 0 1 1"
+                                        >
+                                            <mpath :href="`#${sigPathId}`" />
+                                        </animateMotion>
+                                    </circle>
+                                </g>
+                            </svg>
+                            <div class="w-full h-px bg-slate-300 mt-0.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pop-in Emerald/Teal Verified Seal Badge -->
+                <div class="absolute -right-3.5 -bottom-2.5 w-11 h-11 flex items-center justify-center">
+                    <span class="esign-seal-ring absolute inset-0 rounded-full border-2 border-emerald-400"></span>
+                    <div class="esign-seal w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 p-0.5 shadow-[0_8px_22px_rgba(16,185,129,0.55)]">
+                        <div class="w-full h-full rounded-full bg-slate-950/90 flex items-center justify-center border border-white/25">
+                            <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7" />
                             </svg>
                         </div>
                     </div>
-
-                    <!-- Laser Scanning Bar -->
-                    <div class="laser-scan absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_8px_#22d3ee]"></div>
                 </div>
-
-                <!-- 3D Envelope Front Pocket (SVG Fold) -->
-                <div class="envelope-front absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
-                    <svg viewBox="0 0 128 96" class="w-full h-full drop-shadow-md">
-                        <defs>
-                            <linearGradient id="envLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#2563eb" />
-                                <stop offset="100%" stop-color="#1d4ed8" />
-                            </linearGradient>
-                            <linearGradient id="envRight" x1="100%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#3b82f6" />
-                                <stop offset="100%" stop-color="#1e40af" />
-                            </linearGradient>
-                            <linearGradient id="envBottom" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#1d4ed8" />
-                                <stop offset="100%" stop-color="#172554" />
-                            </linearGradient>
-                        </defs>
-                        <!-- Left Flap -->
-                        <polygon points="0,18 64,56 0,96" fill="url(#envLeft)" opacity="0.95" />
-                        <!-- Right Flap -->
-                        <polygon points="128,18 64,56 128,96" fill="url(#envRight)" opacity="0.95" />
-                        <!-- Bottom Pocket -->
-                        <polygon points="0,96 64,50 128,96" fill="url(#envBottom)" />
-                        <!-- Subtle Highlight Trim -->
-                        <polyline points="0,96 64,50 128,96" fill="none" stroke="rgba(147, 197, 253, 0.45)" stroke-width="1.2" />
-                    </svg>
-                </div>
-
-                <!-- 3DGlowing E-Sign Seal Badge on Front of Envelope -->
-                <div class="seal-badge absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-0.5 shadow-[0_0_15px_rgba(34,211,238,0.6)] flex items-center justify-center border border-white/60">
-                    <div class="w-full h-full rounded-full bg-slate-950/90 flex items-center justify-center">
-                        <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- 3D Paper Airplane Launching & Orbiting -->
-                <div class="paper-plane-orbit absolute inset-0 pointer-events-none">
-                    <div class="paper-plane absolute -right-7 -top-8 w-8 h-8 text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]">
-                        <svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full">
-                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                        </svg>
-                        <!-- Jet Trail -->
-                        <span class="plane-trail absolute right-6 top-1/2 -translate-y-1/2 w-8 h-0.5 bg-gradient-to-l from-cyan-300 to-transparent rounded-full"></span>
-                    </div>
-                </div>
-
-                <!-- Floating Sparkle Data Packets -->
-                <span class="packet-node packet-1 absolute -left-5 -top-3 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-                <span class="packet-node packet-2 absolute -right-4 bottom-2 w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
-                <span class="packet-node packet-3 absolute left-3 -bottom-4 w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
             </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-.scene-3d {
-    transform-style: preserve-3d;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+/* Ambient aurora breathing glows */
+.aurora-a {
+    animation: auroraBreath 6s ease-in-out infinite;
 }
 
-.floating-rig {
-    transform-style: preserve-3d;
-    animation: floatRig 4.2s ease-in-out infinite;
+.aurora-b {
+    animation: auroraBreathAlt 7.2s ease-in-out infinite;
 }
 
-.envelope-shadow {
-    transform: translateZ(-18px) translateY(14px) scale(0.92);
-}
-
-.envelope-back {
-    transform: translateZ(0px);
-}
-
-.letter-sheet {
-    transform: translateZ(14px) translateY(0px) rotateX(-4deg);
-    animation: dispatchLetter 4.2s ease-in-out infinite;
-}
-
-.envelope-front {
-    transform: translateZ(24px);
-}
-
-.seal-badge {
-    transform: translateZ(34px);
-    animation: pulseSeal 2.8s ease-in-out infinite;
-}
-
-.paper-plane-orbit {
-    transform: translateZ(42px);
-}
-
-.paper-plane {
-    animation: flyPlane 4.2s ease-in-out infinite;
-}
-
-.orbit-ring {
-    transform: rotateX(72deg) translateZ(-22px);
-    animation: spinOrbit 10s linear infinite;
-}
-
-.pedestal-ring {
-    transform: rotateX(70deg);
-    animation: pulsePedestal 3s ease-in-out infinite;
-}
-
-.pedestal-ring-inner {
-    transform: rotateX(70deg);
-    animation: spinReverse 12s linear infinite;
-}
-
-.laser-scan {
-    animation: scanDoc 2.6s ease-in-out infinite;
-}
-
-.packet-1 {
-    transform: translateZ(30px);
-    animation: floatPacket 3s ease-in-out infinite;
-}
-.packet-2 {
-    transform: translateZ(28px);
-    animation: floatPacket 3.6s ease-in-out infinite 0.7s;
-}
-.packet-3 {
-    transform: translateZ(20px);
-    animation: floatPacket 2.8s ease-in-out infinite 1.3s;
-}
-
-/* Click Burst Animation */
-.burst-send {
-    animation: burstLaunch 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-}
-
-@keyframes floatRig {
+@keyframes auroraBreath {
     0%, 100% {
-        transform: translateY(0px) rotateZ(0deg);
+        transform: translate(-32px, -12px) scale(1);
+        opacity: 0.65;
     }
     50% {
-        transform: translateY(-8px) rotateZ(1.5deg);
-    }
-}
-
-@keyframes dispatchLetter {
-    0%, 100% {
-        transform: translateZ(14px) translateY(4px) scale(0.96);
-    }
-    45%, 65% {
-        transform: translateZ(18px) translateY(-10px) scale(1);
-    }
-}
-
-@keyframes flyPlane {
-    0% {
-        transform: translate(-18px, 14px) scale(0.7) rotate(-25deg);
-        opacity: 0;
-    }
-    25% {
-        opacity: 1;
-    }
-    65% {
-        transform: translate(12px, -14px) scale(1.08) rotate(-18deg);
-        opacity: 1;
-    }
-    100% {
-        transform: translate(28px, -26px) scale(0.6) rotate(-10deg);
-        opacity: 0;
-    }
-}
-
-@keyframes scanDoc {
-    0%, 100% {
-        top: 12%;
-        opacity: 0.2;
-    }
-    50% {
-        top: 86%;
+        transform: translate(-22px, -20px) scale(1.12);
         opacity: 0.95;
     }
 }
 
-@keyframes pulseSeal {
+@keyframes auroraBreathAlt {
     0%, 100% {
-        transform: translate(-50%, -50%) translateZ(34px) scale(1);
+        transform: translate(40px, 24px) scale(1);
+        opacity: 0.55;
     }
     50% {
-        transform: translate(-50%, -50%) translateZ(40px) scale(1.1);
-    }
-}
-
-@keyframes spinOrbit {
-    0% {
-        transform: rotateX(72deg) translateZ(-22px) rotateZ(0deg);
-    }
-    100% {
-        transform: rotateX(72deg) translateZ(-22px) rotateZ(360deg);
-    }
-}
-
-@keyframes spinReverse {
-    0% {
-        transform: rotateX(70deg) rotateZ(360deg);
-    }
-    100% {
-        transform: rotateX(70deg) rotateZ(0deg);
-    }
-}
-
-@keyframes pulsePedestal {
-    0%, 100% {
-        transform: rotateX(70deg) scale(0.95);
-        opacity: 0.45;
-    }
-    50% {
-        transform: rotateX(70deg) scale(1.06);
+        transform: translate(28px, 32px) scale(1.15);
         opacity: 0.85;
     }
 }
 
-@keyframes floatPacket {
-    0%, 100% {
-        transform: translateZ(30px) translateY(0px) scale(0.9);
-        opacity: 0.5;
+/* Click replay ripple */
+.click-ripple {
+    animation: rippleOut 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rippleOut {
+    0% {
+        transform: scale(0.5);
+        opacity: 0.85;
     }
-    50% {
-        transform: translateZ(38px) translateY(-9px) scale(1.25);
-        opacity: 1;
+    100% {
+        transform: scale(7);
+        opacity: 0;
     }
 }
 
-@keyframes burstLaunch {
-    0% {
-        transform: scale(1) translateZ(0px) rotateY(0deg);
+/* Floating card assembly */
+.esign-card-wrap {
+    animation: gentleFloat 5s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+    0%, 100% {
+        transform: translateY(0px) rotate(-1.5deg);
     }
-    30% {
-        transform: scale(0.9) translateZ(-20px) rotateX(12deg);
+    50% {
+        transform: translateY(-7px) rotate(1deg);
+    }
+}
+
+/* Diagonal sheen sweep */
+.sheen-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.sheen-layer::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -80%;
+    width: 55%;
+    height: 200%;
+    background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 80%
+    );
+    transform: skewX(-18deg);
+    animation: sheenSweep 4.6s ease-in-out infinite;
+}
+
+@keyframes sheenSweep {
+    0%, 55% {
+        transform: translateX(0) skewX(-18deg);
+        opacity: 0;
     }
     65% {
-        transform: scale(1.12) translateZ(45px) translateY(-14px) rotateY(360deg);
+        opacity: 0.95;
     }
-    100% {
-        transform: scale(1) translateZ(0px) rotateY(360deg);
+    92%, 100% {
+        transform: translateX(460%) skewX(-18deg);
+        opacity: 0;
+    }
+}
+
+/* Live cursive signature draw */
+.esign-sig-path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: drawSig 4.8s cubic-bezier(0.35, 0, 0.2, 1) infinite;
+}
+
+@keyframes drawSig {
+    0%, 8% {
+        stroke-dashoffset: 100;
+        opacity: 1;
+    }
+    46%, 84% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+    95%, 100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+/* Moving luminous pen tip glow */
+.esign-pen-dot {
+    animation: penGlow 4.8s ease-in-out infinite;
+}
+
+@keyframes penGlow {
+    0%, 7% {
+        opacity: 0;
+    }
+    10%, 45% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
+}
+
+/* Pop-in verified seal & ripple */
+.esign-seal {
+    transform-origin: center;
+    animation: popSeal 4.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes popSeal {
+    0%, 46% {
+        transform: scale(0) rotate(-35deg);
+        opacity: 0;
+    }
+    56% {
+        transform: scale(1.12) rotate(6deg);
+        opacity: 1;
+    }
+    64%, 84% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    95%, 100% {
+        transform: scale(0.85);
+        opacity: 0;
+    }
+}
+
+.esign-seal-ring {
+    animation: sealRipple 4.8s ease-out infinite;
+}
+
+@keyframes sealRipple {
+    0%, 49% {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+    54% {
+        opacity: 0.85;
+    }
+    74%, 100% {
+        transform: scale(2.15);
+        opacity: 0;
+    }
+}
+
+/* Twinkling sparkles */
+.sparkle-twinkle {
+    animation: twinkle 3.2s ease-in-out infinite;
+}
+
+.sparkle-twinkle-delay {
+    animation: twinkle 3.8s ease-in-out infinite 1.1s;
+}
+
+@keyframes twinkle {
+    0%, 100% {
+        opacity: 0.25;
+        transform: scale(0.75);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
     }
 }
 </style>
-
