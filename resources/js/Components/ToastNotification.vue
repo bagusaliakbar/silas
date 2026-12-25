@@ -125,7 +125,7 @@ onUnmounted(() => {
 <template>
     <teleport to="body">
         <div
-            aria-live="assertive"
+            :aria-live="type === 'success' ? 'polite' : 'assertive'"
             class="fixed inset-0 pointer-events-none flex items-end justify-end p-4 sm:p-6 z-50"
         >
             <Transition
@@ -140,7 +140,7 @@ onUnmounted(() => {
                     v-if="isVisible"
                     @mouseenter="pauseTimer"
                     @mouseleave="resumeTimer"
-                    role="alert"
+                    :role="type === 'success' ? 'status' : 'alert'"
                     class="pointer-events-auto w-full max-w-sm sm:max-w-md rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xl shadow-slate-900/10 dark:shadow-black/60 overflow-hidden transition-all duration-200 hover:shadow-3xl"
                     :class="type === 'success' ? 'border-emerald-500/30' : 'border-rose-500/30'"
                 >

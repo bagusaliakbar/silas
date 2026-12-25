@@ -862,3 +862,70 @@ test('mahasiswa can preview draft letter pdf without persisting', function () {
     expect($response->json('pdfBase64'))->not->toBeEmpty()
         ->and(LetterRequest::count())->toBe($initialCount);
 });
+
+test('admin dashboard returns unread student letter queue capped at 5', function () {
+    $admin = User::factory()->create([
+        'name' => 'Admin Dashboard',
+        'role' => 'admin',
+    ]);
+    $student = User::factory()->create([
+        'name' => 'Mahasiswa Antrean',
+        'role' => 'mahasiswa',
+        'npm' => 'D1A260900',
+    ]);
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
+
+    // 6 unviewed submitted student letters
+    for ($i = 1; $i <= 6; $i++) {
+        LetterRequest::create([
+            'user_id' => $student->id,
+            'letter_type_id' => $letterType->id,
+            'student_name' => "Mahasiswa {$i}",
+            'npm' => "D1A26090{$i}",
+            'study_program' => 'Sistem Informasi',
+            'semester' => 1,
+            'academic_year' => '2026/2027',
+            'status' => 'submitted',
+            'admin_viewed_at' => null,
+        ]);
+    }
+
+    // 1 already viewed student letter (should be excluded)
+    LetterRequest::create([
+        'user_id' => $student->id,
+        'letter_type_id' => $letterType->id,
+        'student_name' => 'Mahasiswa Sudah Dilihat',
+        'npm' => 'D1A260999',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 1,
+        'academic_year' => '2026/2027',
+        'status' => 'submitted',
+        'admin_viewed_at' => now(),
+    ]);
+
+    // 1 admin-created submitted letter (should be excluded)
+    LetterRequest::create([
+        'user_id' => $admin->id,
+        'letter_type_id' => $letterType->id,
+        'student_name' => 'Surat Admin',
+        'npm' => 'D1A260888',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 1,
+        'academic_year' => '2026/2027',
+        'status' => 'submitted',
+        'admin_viewed_at' => null,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Dashboard')
+            ->where('letterStats.new_student_count', 6)
+            ->has('newStudentLetters', 5)
+            ->has('pendingLetters', 6, fn ($item) => $item
+                ->has('user')
+                ->etc()
+            )
+        );
+});

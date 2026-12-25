@@ -46,6 +46,7 @@ const buildFilterQuery = () => ({
 
 const exportUrl = computed(() => route('letters.export', buildFilterQuery()));
 
+const isFiltering = ref(false);
 let searchTimeout = null;
 watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo, newStudentOnly], () => {
     clearTimeout(searchTimeout);
@@ -54,6 +55,12 @@ watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo, newStudentO
         router.get(route('letters.index'), buildFilterQuery(), {
             preserveState: true,
             replace: true,
+            onStart: () => {
+                isFiltering.value = true;
+            },
+            onFinish: () => {
+                isFiltering.value = false;
+            },
         });
     }, 300);
 });
@@ -600,6 +607,18 @@ const executeDelete = () => {
                             <span v-if="hasActiveFilters" class="text-blue-600 dark:text-blue-400 font-medium">
                                 (terfilter)
                             </span>
+                            <span
+                                v-if="isFiltering"
+                                class="inline-flex items-center gap-1 ml-2 text-blue-600 dark:text-blue-400 font-medium"
+                                role="status"
+                                aria-live="polite"
+                            >
+                                <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                </svg>
+                                <span>Memuat...</span>
+                            </span>
                         </div>
 
                         <button
@@ -646,7 +665,10 @@ const executeDelete = () => {
                 </div>
 
                 <!-- LETTER LIST TABLE -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-opacity duration-150"
+                    :class="{ 'opacity-60 pointer-events-none': isFiltering }"
+                >
                     <div v-if="letters.data.length === 0" class="p-12 text-center">
                         <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -877,7 +899,7 @@ const executeDelete = () => {
                                                 :href="getStudentWhatsappUrl(letter)"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                class="w-7 h-7 rounded-lg text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition inline-flex items-center justify-center shrink-0"
+                                                class="w-7 h-7 rounded-lg text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                                                 :title="letter.user?.phone ? `Hubungi mahasiswa via WhatsApp (${letter.user.phone})` : 'Hubungi mahasiswa via WhatsApp'"
                                                 aria-label="Hubungi mahasiswa via WhatsApp"
                                             >
@@ -890,7 +912,7 @@ const executeDelete = () => {
                                             <button
                                                 type="button"
                                                 @click="confirmDelete(letter)"
-                                                class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition inline-flex items-center justify-center shrink-0"
+                                                class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
                                                 title="Hapus Permohonan Surat"
                                                 aria-label="Hapus Permohonan Surat"
                                             >

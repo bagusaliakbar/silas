@@ -18,6 +18,7 @@ const search = ref(props.filters.search || '');
 const category = ref(props.filters.category || 'all');
 const status = ref(props.filters.status || 'all');
 
+const isFiltering = ref(false);
 let searchTimeout = null;
 watch([search, category, status], () => {
     clearTimeout(searchTimeout);
@@ -32,6 +33,12 @@ watch([search, category, status], () => {
             {
                 preserveState: true,
                 replace: true,
+                onStart: () => {
+                    isFiltering.value = true;
+                },
+                onFinish: () => {
+                    isFiltering.value = false;
+                },
             }
         );
     }, 300);
@@ -354,6 +361,18 @@ const formatFileSize = (bytes) => {
                         <span v-if="hasActiveFilters" class="text-blue-600 dark:text-blue-400 font-medium">
                             (terfilter)
                         </span>
+                        <span
+                            v-if="isFiltering"
+                            class="inline-flex items-center gap-1 ml-2 text-blue-600 dark:text-blue-400 font-medium"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                            <span>Memuat...</span>
+                        </span>
                     </div>
 
                     <button
@@ -370,7 +389,10 @@ const formatFileSize = (bytes) => {
                 </div>
 
                 <!-- TABLE CARD -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-opacity duration-150"
+                    :class="{ 'opacity-60 pointer-events-none': isFiltering }"
+                >
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200 dark:border-slate-800">
@@ -504,7 +526,7 @@ const formatFileSize = (bytes) => {
                                             <button
                                                 type="button"
                                                 @click="openEditModal(item)"
-                                                class="w-8 h-8 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
+                                                class="w-8 h-8 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                                                 title="Edit Data Surat Masuk"
                                                 aria-label="Edit Data Surat Masuk"
                                             >
@@ -515,7 +537,7 @@ const formatFileSize = (bytes) => {
                                             <button
                                                 type="button"
                                                 @click="openDeleteModal(item)"
-                                                class="w-8 h-8 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition inline-flex items-center justify-center"
+                                                class="w-8 h-8 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
                                                 title="Hapus Surat Masuk"
                                                 aria-label="Hapus Surat Masuk"
                                             >

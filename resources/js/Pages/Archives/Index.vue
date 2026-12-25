@@ -17,6 +17,7 @@ const search = ref(props.filters.search || '');
 const category_id = ref(props.filters.category_id || 'all');
 const letterType = ref(props.filters.type || 'all');
 
+const isFiltering = ref(false);
 let searchTimeout = null;
 watch([search, category_id, letterType], () => {
     clearTimeout(searchTimeout);
@@ -31,6 +32,12 @@ watch([search, category_id, letterType], () => {
             {
                 preserveState: true,
                 replace: true,
+                onStart: () => {
+                    isFiltering.value = true;
+                },
+                onFinish: () => {
+                    isFiltering.value = false;
+                },
             }
         );
     }, 300);
@@ -319,6 +326,18 @@ const deleteArchive = () => {
                         <span v-if="hasActiveFilters" class="text-blue-600 dark:text-blue-400 font-medium">
                             (terfilter)
                         </span>
+                        <span
+                            v-if="isFiltering"
+                            class="inline-flex items-center gap-1 ml-2 text-blue-600 dark:text-blue-400 font-medium"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                            <span>Memuat...</span>
+                        </span>
                     </div>
 
                     <button
@@ -335,7 +354,10 @@ const deleteArchive = () => {
                 </div>
 
                 <!-- ARCHIVES LIST TABLE -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden transition-opacity duration-150"
+                    :class="{ 'opacity-60 pointer-events-none': isFiltering }"
+                >
                     <div v-if="archives.data.length === 0" class="p-12 text-center space-y-2">
                         <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -447,7 +469,7 @@ const deleteArchive = () => {
                                             <button
                                                 type="button"
                                                 @click="openEditModal(arc)"
-                                                class="w-8 h-8 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
+                                                class="w-8 h-8 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                                                 title="Edit Data Arsip"
                                                 aria-label="Edit Data Arsip"
                                             >
@@ -458,7 +480,7 @@ const deleteArchive = () => {
                                             <button
                                                 type="button"
                                                 @click="confirmDelete(arc)"
-                                                class="w-8 h-8 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition inline-flex items-center justify-center"
+                                                class="w-8 h-8 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
                                                 title="Hapus Arsip"
                                                 aria-label="Hapus Arsip"
                                             >

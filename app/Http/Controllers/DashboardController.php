@@ -34,11 +34,17 @@ class DashboardController extends Controller
             ->selectRaw("SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected")
             ->first();
 
+        $newStudentQuery = LetterRequest::query()
+            ->where('status', 'submitted')
+            ->whereNull('admin_viewed_at')
+            ->whereHas('user', fn ($q) => $q->where('role', 'mahasiswa'));
+
         $letterStats = [
             'total' => (int) ($letterCounts->total ?? 0),
             'pending' => (int) ($letterCounts->pending ?? 0),
             'signed' => (int) ($letterCounts->signed ?? 0),
             'rejected' => (int) ($letterCounts->rejected ?? 0),
+            'new_student_count' => (clone $newStudentQuery)->count(),
         ];
 
         // 2. Consolidated Document Stats (single query)
@@ -79,7 +85,13 @@ class DashboardController extends Controller
         ];
 
         // 4. Queues & Activity Feeds
-        $pendingLetters = LetterRequest::with(['letterType', 'document'])
+        $newStudentLetters = (clone $newStudentQuery)
+            ->with(['letterType', 'user:id,name,role,npm'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $pendingLetters = LetterRequest::with(['letterType', 'document', 'user:id,name,role'])
             ->where('status', 'submitted')
             ->latest()
             ->take(6)
@@ -184,6 +196,7 @@ class DashboardController extends Controller
             'letterStats' => $letterStats,
             'documentStats' => $documentStats,
             'certificateStats' => $certificateStats,
+            'newStudentLetters' => $newStudentLetters,
             'pendingLetters' => $pendingLetters,
             'recentLetters' => $recentLetters,
             'recentDocuments' => $recentDocuments,

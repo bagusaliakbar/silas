@@ -9,6 +9,10 @@ const props = defineProps({
     letterStats: Object,
     documentStats: Object,
     certificateStats: Object,
+    newStudentLetters: {
+        type: Array,
+        default: () => [],
+    },
     pendingLetters: Array,
     recentLetters: Array,
     recentDocuments: Array,
@@ -41,6 +45,20 @@ const formatDate = (dateStr) => {
         month: 'long',
         year: 'numeric',
     });
+};
+
+const formatRelativeTime = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return '';
+    const diffMs = Date.now() - date.getTime();
+    if (diffMs < 60_000) return 'Baru saja';
+    const diffMinutes = Math.floor(diffMs / 60_000);
+    if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return `${diffHours} jam lalu`;
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays} hari lalu`;
 };
 
 const getStatusBadge = (status) => {
@@ -260,6 +278,86 @@ const getStatusBadge = (status) => {
                     </Link>
                 </div>
 
+                <!-- PRIORITY QUEUE: ANTREAN AJUAN BARU MAHASISWA (TOP 5) -->
+                <div
+                    v-if="newStudentLetters && newStudentLetters.length > 0"
+                    class="bg-gradient-to-br from-cyan-50/90 via-white to-blue-50/60 dark:from-cyan-950/35 dark:via-slate-900 dark:to-blue-950/25 rounded-3xl border border-cyan-200/80 dark:border-cyan-800/70 shadow-xs overflow-hidden"
+                >
+                    <div class="p-4 sm:p-5 border-b border-cyan-200/60 dark:border-cyan-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="relative flex h-3 w-3 shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-cyan-600 dark:bg-cyan-400"></span>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                                        Antrean Ajuan Baru Mahasiswa
+                                    </h3>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-600 text-white">
+                                        {{ letterStats?.new_student_count ?? newStudentLetters.length }} belum ditinjau
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                                    Prioritas 5 pengajuan terbaru dari mahasiswa yang belum dibuka admin
+                                </p>
+                            </div>
+                        </div>
+
+                        <Link
+                            :href="route('letters.index', { new_student: 1 })"
+                            class="inline-flex items-center gap-1 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 rounded-lg px-2 py-1"
+                        >
+                            <span>Lihat Semua Ajuan Baru</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </Link>
+                    </div>
+
+                    <div class="divide-y divide-cyan-100/80 dark:divide-cyan-900/40">
+                        <div
+                            v-for="letter in newStudentLetters"
+                            :key="letter.id"
+                            class="p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-cyan-50/70 dark:hover:bg-cyan-950/30 transition"
+                        >
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-cyan-100 text-cyan-800 dark:bg-cyan-900/70 dark:text-cyan-200 border border-cyan-200 dark:border-cyan-700">
+                                        BARU
+                                    </span>
+                                    <span class="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                        {{ letter.student_name }}
+                                    </span>
+                                    <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                                        {{ letter.npm || letter.user?.npm || '-' }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 mt-1 flex-wrap">
+                                    <span class="font-medium text-slate-700 dark:text-slate-300">
+                                        {{ letter.letter_type?.name || 'Surat Akademik' }}
+                                    </span>
+                                    <span aria-hidden="true">•</span>
+                                    <span>{{ formatRelativeTime(letter.created_at) }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-end shrink-0">
+                                <Link
+                                    :href="route('letters.show', letter.uuid)"
+                                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 shadow-xs transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>Tinjau Surat</span>
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ANALYTICS ROW: 6-MONTH VOLUME TREND + TOP TYPES & SLA -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <!-- 6-Month Volume Bar Chart -->
@@ -426,6 +524,12 @@ const getStatusBadge = (status) => {
                                                 <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">
                                                     {{ letter.student_name }}
                                                 </h4>
+                                                <span
+                                                    v-if="letter.user?.role === 'mahasiswa' && !letter.admin_viewed_at"
+                                                    class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-cyan-100 text-cyan-800 dark:bg-cyan-900/70 dark:text-cyan-200 border border-cyan-200 dark:border-cyan-700"
+                                                >
+                                                    BARU
+                                                </span>
                                                 <span class="text-xs font-mono text-slate-400">
                                                     ({{ letter.npm || '-' }})
                                                 </span>
