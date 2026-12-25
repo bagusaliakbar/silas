@@ -178,12 +178,24 @@ class AcademicLetterService
 
         $letterCode = $letter->letterType->letter_code ?? 'PD.1.2/FIK-US';
 
-        // Count existing letters of this year
-        $count = LetterRequest::whereYear('created_at', $year)
+        // Use the highest sequence number issued this year so deletions never rewind numbering
+        // and the counter automatically resets to 001 on January 1 of a new year.
+        $existingNumbers = LetterRequest::whereYear('created_at', $year)
             ->whereNotNull('letter_number')
-            ->count() + 1;
+            ->pluck('letter_number');
 
-        $paddedNumber = str_pad((string) $count, 3, '0', STR_PAD_LEFT);
+        $maxSequence = 0;
+        foreach ($existingNumbers as $number) {
+            if (preg_match('/^\s*(\d+)\s*\//', (string) $number, $matches)) {
+                $seq = (int) $matches[1];
+                if ($seq > $maxSequence) {
+                    $maxSequence = $seq;
+                }
+            }
+        }
+
+        $nextSequence = $maxSequence + 1;
+        $paddedNumber = str_pad((string) $nextSequence, 3, '0', STR_PAD_LEFT);
 
         return "{$paddedNumber}/{$letterCode}/{$romanMonth}/{$year}";
     }
@@ -4313,7 +4325,7 @@ class AcademicLetterService
         $opening = ! empty($extra['opening_template'])
             ? $this->parseTemplate($extra['opening_template'], $letter)
             : ($letterType?->opening_template ? $this->parseTemplate($letterType->opening_template, $letter) : 'Yang bertanda tangan di bawah ini:');
-        
+
         $pdf->SetFont('Helvetica', '', 10);
         $pdf->Cell(170, 5, $opening, 0, 1, 'L');
         $pdf->Ln(1);
@@ -4442,7 +4454,7 @@ class AcademicLetterService
         $closing = ! empty($extra['closing_template'])
             ? $this->parseTemplate($extra['closing_template'], $letter)
             : ($letterType?->closing_template ? $this->parseTemplate($letterType->closing_template, $letter) : 'Demikian surat rekomendasi ini kami sampaikan untuk dipergunakan sebagaimana mestinya.');
-        
+
         $pdf->MultiCell(170, 4.8, $closing, 0, 'J');
     }
 

@@ -3,7 +3,9 @@
 use App\Models\LetterRequest;
 use App\Models\LetterType;
 use App\Models\User;
+use App\Services\AcademicLetterService;
 use Database\Seeders\LetterTypeSeeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -737,4 +739,47 @@ test('new student submissions are counted and filtered until viewed by an admin'
             ->where('stats.new_student_count', 0)
             ->has('letters.data', 0)
         );
+});
+
+test('letter number uses max sequence plus one even after deletions and resets on new year', function () {
+    $this->travelTo(Carbon::create(2026, 12, 25, 10, 0, 0));
+
+    $user = User::factory()->create(['role' => 'admin']);
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
+
+    LetterRequest::create([
+        'user_id' => $user->id,
+        'letter_type_id' => $letterType->id,
+        'letter_number' => '017/PD.1.2/FIK-US/XI/2026',
+        'student_name' => 'Mahasiswa Lama',
+        'npm' => 'D1A260001',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 1,
+        'academic_year' => '2026/2027',
+        'status' => 'signed',
+    ]);
+
+    LetterRequest::create([
+        'user_id' => $user->id,
+        'letter_type_id' => $letterType->id,
+        'letter_number' => '/MOU/FIK-US/XI/2026',
+        'student_name' => 'Mitra Tanpa Nomor',
+        'npm' => '-',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 1,
+        'academic_year' => '2026/2027',
+        'status' => 'submitted',
+    ]);
+
+    $draft = new LetterRequest([
+        'user_id' => $user->id,
+        'letter_type_id' => $letterType->id,
+    ]);
+    $draft->setRelation('letterType', $letterType);
+
+    $service = app(AcademicLetterService::class);
+    expect($service->generateLetterNumber($draft))->toBe('018/PD.1.2/FIK-US/XII/2026');
+
+    $this->travelTo(Carbon::create(2027, 1, 1, 8, 0, 0));
+    expect($service->generateLetterNumber($draft))->toBe('001/PD.1.2/FIK-US/I/2027');
 });
