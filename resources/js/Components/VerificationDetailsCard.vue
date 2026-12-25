@@ -434,9 +434,6 @@ const filterExtraData = (extra) => {
                             Spesifikasi Berkas & Otoritas TTE
                         </h4>
                     </div>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 font-mono font-bold">
-                        PAdES-B-B
-                    </span>
                 </div>
 
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-xs">
@@ -466,12 +463,6 @@ const filterExtraData = (extra) => {
                         <dt class="text-slate-400 font-medium">Mesin / Provider TTE:</dt>
                         <dd class="font-bold text-blue-600 dark:text-blue-400 mt-0.5 uppercase">
                             {{ doc?.psre_provider || 'Lokal PKI X.509' }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="text-slate-400 font-medium">Kepatuhan Regulasi:</dt>
-                        <dd class="font-semibold text-slate-700 dark:text-slate-300 mt-0.5">
-                            UU ITE & PP No. 71/2019
                         </dd>
                     </div>
                 </dl>
