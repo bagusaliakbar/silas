@@ -674,3 +674,67 @@ test('admin can create Surat Undangan Rapat Akademik online with Google Meet lin
         ->and($letter->document->total_pages)->toBe(1)
         ->and(Storage::disk('local')->exists($letter->document->file_path))->toBeTrue();
 });
+
+test('new student submissions are counted and filtered until viewed by an admin', function () {
+    $student = User::factory()->create([
+        'name' => 'Mahasiswa Baru',
+        'role' => 'mahasiswa',
+        'npm' => 'D1A260123',
+        'phone' => '081234567890',
+        'birth_place' => 'Subang',
+        'birth_date' => '2005-01-01',
+        'address' => 'Jl. Arif Rahman Hakim No. 8 Subang',
+    ]);
+    $admin = User::factory()->create([
+        'name' => 'Admin TU',
+        'role' => 'admin',
+    ]);
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
+
+    $letter = LetterRequest::create([
+        'user_id' => $student->id,
+        'letter_type_id' => $letterType->id,
+        'student_name' => $student->name,
+        'npm' => 'D1A260123',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 1,
+        'academic_year' => '2026/2027',
+        'status' => 'submitted',
+    ]);
+
+    expect($letter->admin_viewed_at)->toBeNull();
+
+    // Admin sees it counted in stats.new_student_count and returned by ?new_student=1
+    $this->actingAs($admin)
+        ->get(route('letters.index', ['new_student' => 1]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('stats.new_student_count', 1)
+            ->has('letters.data', 1)
+            ->where('letters.data.0.uuid', $letter->uuid)
+        );
+
+    // Viewing as student must NOT mark admin_viewed_at
+    $this->actingAs($student)
+        ->get(route('letters.show', $letter->uuid))
+        ->assertOk();
+
+    $letter->refresh();
+    expect($letter->admin_viewed_at)->toBeNull();
+
+    // Viewing as admin marks admin_viewed_at and drops new_student_count to 0
+    $this->actingAs($admin)
+        ->get(route('letters.show', $letter->uuid))
+        ->assertOk();
+
+    $letter->refresh();
+    expect($letter->admin_viewed_at)->not->toBeNull();
+
+    $this->actingAs($admin)
+        ->get(route('letters.index', ['new_student' => 1]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('stats.new_student_count', 0)
+            ->has('letters.data', 0)
+        );
+});

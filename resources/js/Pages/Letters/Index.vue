@@ -24,6 +24,7 @@ const letterTypeId = ref(props.filters?.letter_type_id || 'all');
 const studyProgram = ref(props.filters?.study_program || 'all');
 const dateFrom = ref(props.filters?.date_from || '');
 const dateTo = ref(props.filters?.date_to || '');
+const newStudentOnly = ref(Boolean(props.filters?.new_student));
 const showAdvancedFilters = ref(
     Boolean(
         (props.filters?.letter_type_id && props.filters.letter_type_id !== 'all') ||
@@ -40,12 +41,13 @@ const buildFilterQuery = () => ({
     study_program: studyProgram.value !== 'all' ? studyProgram.value : undefined,
     date_from: dateFrom.value || undefined,
     date_to: dateTo.value || undefined,
+    new_student: newStudentOnly.value ? 1 : undefined,
 });
 
 const exportUrl = computed(() => route('letters.export', buildFilterQuery()));
 
 let searchTimeout = null;
-watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo], () => {
+watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo, newStudentOnly], () => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
         selectedUuids.value = [];
@@ -56,6 +58,10 @@ watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo], () => {
     }, 300);
 });
 
+const toggleNewStudentFilter = () => {
+    newStudentOnly.value = !newStudentOnly.value;
+};
+
 const resetFilters = () => {
     search.value = '';
     status.value = 'all';
@@ -63,6 +69,7 @@ const resetFilters = () => {
     studyProgram.value = 'all';
     dateFrom.value = '';
     dateTo.value = '';
+    newStudentOnly.value = false;
 };
 
 const hasActiveFilters = computed(() => {
@@ -72,9 +79,28 @@ const hasActiveFilters = computed(() => {
         letterTypeId.value !== 'all' ||
         studyProgram.value !== 'all' ||
         !!dateFrom.value ||
-        !!dateTo.value
+        !!dateTo.value ||
+        newStudentOnly.value
     );
 });
+
+const isNewStudentRequest = (letter) => {
+    return letter.user?.role === 'mahasiswa' && letter.status === 'submitted' && !letter.admin_viewed_at;
+};
+
+const formatRelativeTime = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return '';
+    const diffMs = Date.now() - date.getTime();
+    if (diffMs < 60_000) return 'Baru saja';
+    const diffMinutes = Math.floor(diffMs / 60_000);
+    if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return `${diffHours} jam lalu`;
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays} hari lalu`;
+};
 
 // Multi-select & Bulk Actions (TTE Massal & Unduh Massal)
 const selectedUuids = ref([]);
@@ -545,16 +571,47 @@ const executeDelete = () => {
                 </div>
 
                 <!-- RESULTS COUNTER -->
-                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
-                    <div>
-                        Menampilkan
-                        <span class="font-bold text-slate-900 dark:text-white">{{ letters?.data?.length || 0 }}</span>
-                        dari
-                        <span class="font-bold text-slate-900 dark:text-white">{{ letters?.total || 0 }}</span>
-                        permohonan surat
-                        <span v-if="hasActiveFilters" class="text-blue-600 dark:text-blue-400 font-medium">
-                            (terfilter)
-                        </span>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div>
+                            Menampilkan
+                            <span class="font-bold text-slate-900 dark:text-white">{{ letters?.data?.length || 0 }}</span>
+                            dari
+                            <span class="font-bold text-slate-900 dark:text-white">{{ letters?.total || 0 }}</span>
+                            permohonan surat
+                            <span v-if="hasActiveFilters" class="text-blue-600 dark:text-blue-400 font-medium">
+                                (terfilter)
+                            </span>
+                        </div>
+
+                        <button
+                            v-if="stats?.new_student_count > 0"
+                            type="button"
+                            @click="toggleNewStudentFilter"
+                            :class="[
+                                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer',
+                                newStudentOnly
+                                    ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs'
+                                    : 'bg-cyan-50 text-cyan-700 border-cyan-200 hover:bg-cyan-100 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800 dark:hover:bg-cyan-900/60'
+                            ]"
+                            :title="newStudentOnly ? 'Klik untuk menampilkan semua surat' : 'Klik untuk memfilter pengajuan baru mahasiswa yang belum ditinjau'"
+                        >
+                            <span class="relative flex h-2 w-2">
+                                <span
+                                    :class="[
+                                        'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
+                                        newStudentOnly ? 'bg-white' : 'bg-cyan-500'
+                                    ]"
+                                ></span>
+                                <span
+                                    :class="[
+                                        'relative inline-flex rounded-full h-2 w-2',
+                                        newStudentOnly ? 'bg-white' : 'bg-cyan-600 dark:bg-cyan-400'
+                                    ]"
+                                ></span>
+                            </span>
+                            <span>{{ stats.new_student_count }} Ajuan Baru Mahasiswa</span>
+                        </button>
                     </div>
 
                     <button
@@ -616,11 +673,20 @@ const executeDelete = () => {
                                     v-for="letter in letters.data"
                                     :key="letter.id"
                                     :class="[
-                                        'hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition',
-                                        selectedUuids.includes(letter.uuid) ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
+                                        'transition',
+                                        selectedUuids.includes(letter.uuid)
+                                            ? 'bg-blue-50/40 dark:bg-blue-950/20 hover:bg-blue-50/70 dark:hover:bg-blue-950/30'
+                                            : isNewStudentRequest(letter)
+                                            ? 'bg-cyan-50/55 dark:bg-cyan-950/25 hover:bg-cyan-50/90 dark:hover:bg-cyan-950/40'
+                                            : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/50'
                                     ]"
                                 >
-                                    <td class="py-3.5 pl-4 pr-2">
+                                    <td
+                                        :class="[
+                                            'py-3.5 pl-4 pr-2 border-l-[3px]',
+                                            isNewStudentRequest(letter) ? 'border-l-cyan-500' : 'border-l-transparent'
+                                        ]"
+                                    >
                                         <input
                                             type="checkbox"
                                             :checked="selectedUuids.includes(letter.uuid)"
@@ -630,16 +696,31 @@ const executeDelete = () => {
                                         />
                                     </td>
                                     <td class="py-3.5 px-4">
-                                        <div class="font-bold font-mono text-slate-900 dark:text-white">
+                                        <div class="flex items-center gap-2 flex-wrap font-bold font-mono text-slate-900 dark:text-white">
                                             <span v-if="['kesanggupan_mengajar', 'pakta_integritas'].includes(letter.letter_type?.code)" class="text-slate-400 font-sans font-normal italic text-xs">
                                                 (Format Dokumen / Tanpa No.)
                                             </span>
                                             <span v-else>
                                                 {{ letter.letter_number || 'Draf / Menunggu No.' }}
                                             </span>
+
+                                            <span
+                                                v-if="isNewStudentRequest(letter)"
+                                                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-sans font-extrabold uppercase tracking-wider bg-cyan-500/15 text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 border border-cyan-400/40"
+                                                title="Pengajuan baru dari mahasiswa, belum ditinjau admin"
+                                            >
+                                                <span class="relative flex h-1.5 w-1.5">
+                                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                                                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-cyan-500"></span>
+                                                </span>
+                                                Baru
+                                            </span>
                                         </div>
                                         <div class="text-[10px] text-slate-400 mt-0.5">
                                             {{ new Date(letter.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }} WIB
+                                            <span v-if="isNewStudentRequest(letter)" class="text-cyan-600 dark:text-cyan-400 font-semibold">
+                                                • {{ formatRelativeTime(letter.created_at) }}
+                                            </span>
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4">

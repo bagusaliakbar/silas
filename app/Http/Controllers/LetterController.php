@@ -82,6 +82,12 @@ class LetterController extends Controller
         if ($request->filled('date_to')) {
             $query->whereDate('created_at', '<=', $request->input('date_to'));
         }
+
+        if ($request->boolean('new_student')) {
+            $query->where('status', 'submitted')
+                ->whereNull('admin_viewed_at')
+                ->whereHas('user', fn (Builder $q) => $q->where('role', 'mahasiswa'));
+        }
     }
 
     /**
@@ -101,11 +107,18 @@ class LetterController extends Controller
             ->selectRaw("SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected")
             ->first();
 
+        $newStudentCount = LetterRequest::query()
+            ->where('status', 'submitted')
+            ->whereNull('admin_viewed_at')
+            ->whereHas('user', fn (Builder $q) => $q->where('role', 'mahasiswa'))
+            ->count();
+
         $stats = [
             'total' => (int) ($statCounts->total ?? 0),
             'submitted' => (int) ($statCounts->submitted ?? 0),
             'signed' => (int) ($statCounts->signed ?? 0),
             'rejected' => (int) ($statCounts->rejected ?? 0),
+            'new_student_count' => $newStudentCount,
         ];
 
         $letterTypes = LetterType::query()
@@ -115,7 +128,7 @@ class LetterController extends Controller
 
         return Inertia::render('Letters/Index', [
             'letters' => $letters,
-            'filters' => $request->only(['search', 'status', 'letter_type_id', 'study_program', 'date_from', 'date_to']),
+            'filters' => $request->only(['search', 'status', 'letter_type_id', 'study_program', 'date_from', 'date_to', 'new_student']),
             'stats' => $stats,
             'letterTypes' => $letterTypes,
             'studyPrograms' => [
@@ -230,6 +243,12 @@ class LetterController extends Controller
      */
     public function show(LetterRequest $letter, Request $request): Response
     {
+        if ($request->user() && ! $request->user()->isMahasiswa() && $letter->admin_viewed_at === null) {
+            $viewedAt = now();
+            LetterRequest::whereKey($letter->id)->update(['admin_viewed_at' => $viewedAt]);
+            $letter->admin_viewed_at = $viewedAt;
+        }
+
         $letter->load(['letterType', 'document.signatureFields', 'user']);
 
         $pdfBase64 = null;

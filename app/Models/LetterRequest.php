@@ -30,6 +30,7 @@ class LetterRequest extends Model
         'purpose',
         'extra_data',
         'status',
+        'admin_viewed_at',
         'signing_mode',
         'manual_signed_file_path',
         'manual_drive_link',
@@ -49,6 +50,7 @@ class LetterRequest extends Model
             'can_download_pdf' => 'boolean',
             'extra_data' => 'array',
             'signed_at' => 'datetime',
+            'admin_viewed_at' => 'datetime',
         ];
     }
 
