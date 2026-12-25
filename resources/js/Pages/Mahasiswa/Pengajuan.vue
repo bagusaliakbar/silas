@@ -1,5 +1,8 @@
 <script setup>
+import axios from 'axios';
 import CourseSelect from '@/Components/CourseSelect.vue';
+import IndonesianDateInput from '@/Components/IndonesianDateInput.vue';
+import LetterPreviewModal from '@/Components/LetterPreviewModal.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useToast } from '@/Composables/useToast';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -440,6 +443,31 @@ const goToStep = (step) => {
     } else if (step === 1) {
         currentStep.value = 1;
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+};
+
+const showDraftPreview = ref(false);
+const draftPreviewPdfBase64 = ref(null);
+const draftPreviewLoading = ref(false);
+const draftPreviewError = ref(null);
+
+const openDraftPreview = async () => {
+    showDraftPreview.value = true;
+    draftPreviewLoading.value = true;
+    draftPreviewError.value = null;
+    draftPreviewPdfBase64.value = null;
+
+    try {
+        const { data } = await axios.post(route('mahasiswa.letters.preview'), form.data());
+        if (data?.success && data?.pdfBase64) {
+            draftPreviewPdfBase64.value = data.pdfBase64;
+        } else {
+            draftPreviewError.value = data?.message || 'Gagal memuat pratinjau draf surat.';
+        }
+    } catch (error) {
+        draftPreviewError.value = error?.response?.data?.message || 'Terjadi kesalahan saat merender pratinjau draf surat.';
+    } finally {
+        draftPreviewLoading.value = false;
     }
 };
 
@@ -978,11 +1006,11 @@ const submit = () => {
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai Pelaksanaan <span class="text-rose-500">*</span></label>
-                                        <input v-model="form.extra_data.start_date" type="text" placeholder="Contoh: 01 Oktober 2026" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                        <IndonesianDateInput id="field-start-date" v-model="form.extra_data.start_date" placeholder="Contoh: 01 Oktober 2026" />
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai Pelaksanaan <span class="text-rose-500">*</span></label>
-                                        <input v-model="form.extra_data.end_date" type="text" placeholder="Contoh: 30 November 2026" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                        <IndonesianDateInput id="field-end-date" v-model="form.extra_data.end_date" placeholder="Contoh: 30 November 2026" />
                                     </div>
                                 </div>
                             </div>
@@ -1010,11 +1038,11 @@ const submit = () => {
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai Pelaksanaan <span class="text-rose-500">*</span></label>
-                                        <input v-model="form.extra_data.start_date" type="text" placeholder="Contoh: 01 September 2026" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                        <IndonesianDateInput id="field-start-date" v-model="form.extra_data.start_date" placeholder="Contoh: 01 September 2026" />
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai Pelaksanaan <span class="text-rose-500">*</span></label>
-                                        <input v-model="form.extra_data.end_date" type="text" placeholder="Contoh: 31 Januari 2027" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                        <IndonesianDateInput id="field-end-date" v-model="form.extra_data.end_date" placeholder="Contoh: 31 Januari 2027" />
                                     </div>
                                 </div>
                             </div>
@@ -1349,11 +1377,11 @@ const submit = () => {
                                                 <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                                                     Hari / Tanggal Ujian
                                                 </label>
-                                                <input
+                                                <IndonesianDateInput
                                                     v-model="sch.date"
-                                                    type="text"
+                                                    :with-day="true"
                                                     placeholder="Contoh: Senin, 12 Januari 2026"
-                                                    class="w-full min-h-[42px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                                    input-class="w-full min-h-[42px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
                                                 />
                                             </div>
                                             <div>
@@ -1441,7 +1469,7 @@ const submit = () => {
                         <div v-else-if="selectedType?.code === 'keterangan_yudisium'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Hari & Tanggal Sidang Skripsi <span class="text-rose-500">*</span></label>
-                                <input v-model="form.extra_data.defense_date_text" type="text" placeholder="Contoh: Kamis, 27 Agustus 2026" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                <IndonesianDateInput id="field-defense-date" v-model="form.extra_data.defense_date_text" :with-day="true" placeholder="Contoh: Kamis, 27 Agustus 2026" />
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">IPK Kelulusan <span class="text-rose-500">*</span></label>
@@ -1464,7 +1492,7 @@ const submit = () => {
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Hari & Tanggal Yudisium <span class="text-rose-500">*</span></label>
-                                <input v-model="form.extra_data.yudisium_date_text" type="text" placeholder="Contoh: Kamis, 27 Agustus 2026" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400" />
+                                <IndonesianDateInput id="field-yudisium-date" v-model="form.extra_data.yudisium_date_text" :with-day="true" placeholder="Contoh: Kamis, 27 Agustus 2026" />
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Predikat Kelulusan Yudisium <span class="text-rose-500">*</span></label>
@@ -1619,16 +1647,29 @@ const submit = () => {
                                     Pastikan seluruh data berikut sudah benar sebelum dikirimkan ke pihak Tata Usaha & Pejabat Fakultas.
                                 </p>
                             </div>
-                            <button
-                                type="button"
-                                @click="goToStep(2)"
-                                class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline px-3.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 self-start sm:self-auto"
-                            >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                                <span>Ubah Data</span>
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                                <button
+                                    type="button"
+                                    @click="openDraftPreview"
+                                    class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 px-3.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 transition"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>Pratinjau Draf PDF</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="goToStep(2)"
+                                    class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline px-3.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span>Ubah Data</span>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Grid Summary -->
@@ -2089,5 +2130,13 @@ const submit = () => {
                 </div>
             </div>
         </div>
+        <LetterPreviewModal
+            :show="showDraftPreview"
+            :title="`Pratinjau Draf — ${selectedType?.name || 'Surat Akademik'}`"
+            :pdf-base64="draftPreviewPdfBase64"
+            :is-loading="draftPreviewLoading"
+            :error-message="draftPreviewError"
+            @close="showDraftPreview = false"
+        />
     </AuthenticatedLayout>
 </template>

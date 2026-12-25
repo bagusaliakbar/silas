@@ -49,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/dashboard', [MahasiswaController::class, 'dashboard'])->name('dashboard');
         Route::get('/pengajuan', [MahasiswaController::class, 'create'])->name('letters.create');
+        Route::post('/pengajuan/preview', [MahasiswaController::class, 'preview'])->name('letters.preview');
         Route::post('/pengajuan', [MahasiswaController::class, 'store'])->name('letters.store');
         Route::get('/pengajuan/{letter:uuid}/edit', [MahasiswaController::class, 'edit'])->name('letters.edit');
         Route::put('/pengajuan/{letter:uuid}', [MahasiswaController::class, 'update'])->name('letters.update');

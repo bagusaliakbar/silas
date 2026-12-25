@@ -9,8 +9,10 @@ use App\Models\User;
 use App\Notifications\SystemActivityNotification;
 use App\Services\AcademicLetterService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -119,6 +121,76 @@ class MahasiswaController extends Controller
             'user' => $request->user(),
             'initialType' => $request->query('type'),
         ]);
+    }
+
+    /**
+     * Generate an in-memory PDF draft preview for students before submitting.
+     */
+    public function preview(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'letter_type_id' => ['required', 'exists:letter_types,id'],
+            'student_name' => ['nullable', 'string', 'max:255'],
+            'npm' => ['nullable', 'string', 'max:50'],
+            'study_program' => ['nullable', 'string', 'max:255'],
+            'birth_place' => ['nullable', 'string', 'max:255'],
+            'birth_date' => ['nullable', 'string', 'max:50'],
+            'address' => ['nullable', 'string'],
+            'semester' => ['nullable', 'integer', 'min:1', 'max:14'],
+            'academic_year' => ['nullable', 'string', 'max:20'],
+            'purpose' => ['nullable', 'string'],
+            'signer_id' => ['nullable', 'string', 'max:50'],
+            'extra_data' => ['nullable', 'array'],
+        ]);
+
+        $user = $request->user();
+        $letterType = LetterType::findOrFail($validated['letter_type_id']);
+
+        $signers = collect(AcademicLetterService::getAvailableSigners())->keyBy('id');
+        $defaultSignerId = $letterType->code === 'keterangan_kuliah_pns' ? 'dekan' : 'kaprodi';
+        $selectedSigner = $signers->get($validated['signer_id'] ?? $defaultSignerId, $signers->get($defaultSignerId));
+
+        $birthDate = $validated['birth_date'] ?? $user->birth_date;
+        if ($birthDate) {
+            try {
+                $birthDate = Carbon::parse($birthDate)->toDateString();
+            } catch (\Throwable) {
+                $birthDate = null;
+            }
+        }
+
+        $letter = new LetterRequest([
+            'user_id' => $user->id,
+            'letter_type_id' => $letterType->id,
+            'student_name' => $validated['student_name'] ?? $user->name,
+            'npm' => $validated['npm'] ?? ($user->npm ?? '-'),
+            'study_program' => $validated['study_program'] ?? ($user->study_program ?? 'Sistem Informasi'),
+            'birth_place' => $validated['birth_place'] ?? $user->birth_place,
+            'birth_date' => $birthDate,
+            'address' => $validated['address'] ?? $user->address,
+            'semester' => (int) ($validated['semester'] ?? ($user->semester ?? 1)),
+            'academic_year' => $validated['academic_year'] ?? ($user->academic_year ?? '2026/2027'),
+            'purpose' => $validated['purpose'] ?? 'Administrasi Akademik',
+            'extra_data' => (array) ($validated['extra_data'] ?? []),
+            'signer_name' => $selectedSigner['name'] ?? 'BAGUS ALI AKBAR, S.Si., M.Kom',
+            'signer_title' => $selectedSigner['signature_title'] ?? 'Ka. Program Studi',
+            'status' => 'draft',
+        ]);
+        $letter->setRelation('letterType', $letterType);
+
+        try {
+            $pdfContent = $this->letterService->renderPreviewPdf($letter, true);
+
+            return response()->json([
+                'success' => true,
+                'pdfBase64' => base64_encode($pdfContent),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal merender pratinjau draf surat: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

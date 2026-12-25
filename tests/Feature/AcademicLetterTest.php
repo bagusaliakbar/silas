@@ -823,3 +823,42 @@ test('uploading manual signed letter computes sha256_signed and passes verificat
     expect($verification['is_intact'])->toBeTrue()
         ->and($verification['tamper_detected'])->toBeFalse();
 });
+
+test('mahasiswa can preview draft letter pdf without persisting', function () {
+    $student = User::factory()->create([
+        'name' => 'Mahasiswa Preview',
+        'role' => 'mahasiswa',
+        'npm' => 'D1A260777',
+        'phone' => '081234567890',
+        'birth_place' => 'Subang',
+        'birth_date' => '2005-05-10',
+        'address' => 'Jl. Arif Rahman Hakim No. 8 Subang',
+    ]);
+    $letterType = LetterType::where('code', 'observasi_matkul')->first();
+
+    $initialCount = LetterRequest::count();
+
+    $response = $this->actingAs($student)->postJson(route('mahasiswa.letters.preview'), [
+        'letter_type_id' => $letterType->id,
+        'student_name' => $student->name,
+        'npm' => $student->npm,
+        'study_program' => 'Sistem Informasi',
+        'semester' => 3,
+        'academic_year' => '2026/2027',
+        'extra_data' => [
+            'course_name' => 'Bahasa Indonesia',
+            'lecturer_name' => 'Bagus Ali Akbar, S.Si., M.Kom',
+            'target_agency' => 'Dinas Sosial',
+            'target_recipient' => 'Kepala Dinas',
+            'group_members' => [
+                ['name' => 'Rekan Satu', 'npm' => 'D1A260778', 'address' => 'Subang'],
+            ],
+        ],
+    ]);
+
+    $response->assertOk()
+        ->assertJsonPath('success', true);
+
+    expect($response->json('pdfBase64'))->not->toBeEmpty()
+        ->and(LetterRequest::count())->toBe($initialCount);
+});

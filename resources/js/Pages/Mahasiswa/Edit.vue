@@ -1,5 +1,6 @@
 <script setup>
 import CourseSelect from '@/Components/CourseSelect.vue';
+import IndonesianDateInput from '@/Components/IndonesianDateInput.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
@@ -432,20 +433,18 @@ const submit = () => {
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai</label>
-                                        <input
+                                        <IndonesianDateInput
                                             v-model="form.extra_data.start_date"
-                                            type="text"
                                             placeholder="14 September 2026"
-                                            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                            input-class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
                                         />
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai</label>
-                                        <input
+                                        <IndonesianDateInput
                                             v-model="form.extra_data.end_date"
-                                            type="text"
                                             placeholder="09 Januari 2027"
-                                            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                            input-class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
                                         />
                                     </div>
                                 </div>
@@ -603,20 +602,18 @@ const submit = () => {
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai</label>
-                                        <input
+                                        <IndonesianDateInput
                                             v-model="form.extra_data.start_date"
-                                            type="text"
                                             placeholder="06 Oktober 2025"
-                                            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                            input-class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
                                         />
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai</label>
-                                        <input
+                                        <IndonesianDateInput
                                             v-model="form.extra_data.end_date"
-                                            type="text"
                                             placeholder="28 November 2025"
-                                            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                            input-class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
                                         />
                                     </div>
                                 </div>
@@ -1522,12 +1519,12 @@ const submit = () => {
                                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                                     Hari & Tanggal Sidang Tugas Akhir <span class="text-rose-500">*</span>
                                 </label>
-                                <input
+                                <IndonesianDateInput
                                     v-model="form.extra_data.defense_date_text"
-                                    type="text"
+                                    :with-day="true"
                                     placeholder="Kamis, 27 Agustus 2026"
-                                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
-                                    required
+                                    input-class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                    :required="true"
                                 />
                             </div>
                             <div>
@@ -1583,12 +1580,12 @@ const submit = () => {
                                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                                     Hari & Tanggal Sidang Yudisium <span class="text-rose-500">*</span>
                                 </label>
-                                <input
+                                <IndonesianDateInput
                                     v-model="form.extra_data.yudisium_date_text"
-                                    type="text"
+                                    :with-day="true"
                                     placeholder="Kamis, 27 Agustus 2026"
-                                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
-                                    required
+                                    input-class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                                    :required="true"
                                 />
                             </div>
                             <div class="md:col-span-2">
