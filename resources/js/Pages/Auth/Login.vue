@@ -89,9 +89,9 @@ const submit = () => {
     <GuestLayout>
         <Head title="Masuk" />
 
-        <div class="w-full max-w-md mx-auto py-4 sm:py-8">
+        <div class="w-full max-w-lg mx-auto py-4 sm:py-8">
             <div
-                class="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between relative transition-colors duration-300"
+                class="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-7 sm:p-10 shadow-xl flex flex-col justify-between relative transition-colors duration-300"
                     :class="{
                         'ring-2 ring-blue-500/25 border-blue-300 dark:border-blue-800': focusedField === 'login',
                         'ring-2 ring-indigo-500/30 border-indigo-300 dark:border-indigo-800': focusedField === 'password',
@@ -121,10 +121,10 @@ const submit = () => {
                                     ></span>
                                     <span>{{ securityStatusText }}</span>
                                 </div>
-                                <h2 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                                <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                                     Masuk ke Akun
                                 </h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
                                     Silahkan masuk sesuai <strong class="text-slate-700 dark:text-slate-200">Username & Password</strong> Masing-Masing Akun.
                                 </p>
                             </div>
@@ -187,24 +187,24 @@ const submit = () => {
                         </div>
 
                         <!-- Login Form -->
-                        <form @submit.prevent="submit" class="space-y-4">
+                        <form @submit.prevent="submit" class="space-y-5">
                             <!-- NPM / Username Input -->
                             <div class="rounded-2xl transition-colors duration-300">
                                 <div class="flex items-center justify-between">
-                                    <InputLabel for="login" value="NPM / NIDN / Username" class="text-xs font-bold" />
+                                    <InputLabel for="login" value="NPM / NIDN / Username" class="text-sm font-bold" />
                                     <span
                                         v-if="focusedField === 'login' && form.login.length > 0"
-                                        class="text-[10px] font-mono font-semibold text-blue-600 dark:text-blue-400"
+                                        class="text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400"
                                     >
                                         {{ form.login.length }} karakter
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                     Mahasiswa gunakan NPM, Dosen & Staf gunakan Username / NIDN
                                 </p>
-                                <div class="relative mt-1">
+                                <div class="relative mt-1.5">
                                     <div
-                                        class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none transition-colors duration-200"
+                                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none transition-colors duration-200"
                                         :class="focusedField === 'login' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -214,7 +214,7 @@ const submit = () => {
                                     <TextInput
                                         id="login"
                                         type="text"
-                                        class="pl-9 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 font-medium transition-shadow"
+                                        class="pl-10 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 font-medium transition-shadow"
                                         v-model="form.login"
                                         @focus="focusedField = 'login'"
                                         @blur="focusedField = null"
@@ -230,11 +230,11 @@ const submit = () => {
                             <!-- Password Input with Show/Hide Toggle -->
                             <div class="rounded-2xl transition-colors duration-300">
                                 <div class="flex items-center justify-between">
-                                    <InputLabel for="password" value="Kata Sandi" class="text-xs font-bold" />
+                                    <InputLabel for="password" value="Kata Sandi" class="text-sm font-bold" />
                                 </div>
-                                <div class="relative mt-1">
+                                <div class="relative mt-1.5">
                                     <div
-                                        class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none transition-colors duration-200"
+                                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none transition-colors duration-200"
                                         :class="focusedField === 'password' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -244,7 +244,7 @@ const submit = () => {
                                     <TextInput
                                         id="password"
                                         :type="showPassword ? 'text' : 'password'"
-                                        class="pl-9 pr-10 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-shadow"
+                                        class="pl-10 pr-11 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-shadow"
                                         v-model="form.password"
                                         @focus="focusedField = 'password'"
                                         @blur="focusedField = null"
@@ -280,7 +280,7 @@ const submit = () => {
                                         v-model:checked="form.remember"
                                         class="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
                                     />
-                                    <span class="ms-2 text-xs text-slate-600 dark:text-slate-400 select-none">
+                                    <span class="ms-2.5 text-sm text-slate-600 dark:text-slate-400 select-none">
                                         Ingat saya di perangkat ini
                                     </span>
                                 </label>
@@ -289,7 +289,7 @@ const submit = () => {
                             <!-- Tactile Submit Button -->
                             <div class="pt-2">
                                 <PrimaryButton
-                                    class="w-full justify-center py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-xs font-bold text-white shadow-lg shadow-blue-700/25 hover:shadow-blue-700/35 transition disabled:opacity-50"
+                                    class="w-full justify-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-sm font-bold text-white shadow-lg shadow-blue-700/25 hover:shadow-blue-700/35 transition disabled:opacity-50"
                                     :class="{ 'opacity-25': form.processing }"
                                     :disabled="form.processing"
                                 >
@@ -307,8 +307,8 @@ const submit = () => {
                     </div>
 
                     <!-- Card Footer: Register & Quick Document Verification Link -->
-                    <div class="relative z-10 mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                        <p class="text-xs text-center text-slate-500">
+                    <div class="relative z-10 mt-7 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3.5">
+                        <p class="text-sm text-center text-slate-500">
                             Belum memiliki akun mahasiswa?
                             <Link
                                 :href="route('register')"
@@ -322,7 +322,7 @@ const submit = () => {
                         <div class="pt-1">
                             <Link
                                 :href="route('verify.index')"
-                                class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50/50 dark:bg-slate-950/50 transition group"
+                                class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50/50 dark:bg-slate-950/50 transition group"
                             >
                                 <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />

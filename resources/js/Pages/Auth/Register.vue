@@ -30,25 +30,25 @@ const submit = () => {
     <GuestLayout>
         <Head title="Registrasi Akun" />
 
-        <div class="w-full max-w-lg mx-auto py-4 sm:py-8">
-            <div class="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+        <div class="w-full max-w-xl mx-auto py-4 sm:py-8">
+            <div class="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-7 sm:p-10 shadow-xl flex flex-col justify-between">
                 <div>
-                    <div class="mb-5">
-                        <h2 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                             Daftar Akun Baru
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
                             Lengkapi data diri Anda di bawah ini untuk memulai akses sistem.
                         </p>
                     </div>
 
                     <!-- Registration Form -->
-                    <form @submit.prevent="submit" class="space-y-3.5">
+                    <form @submit.prevent="submit" class="space-y-4">
                         <!-- Nama Lengkap -->
                         <div>
-                            <InputLabel for="name" value="Nama Lengkap" class="text-xs font-bold" />
-                            <div class="relative mt-1">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <InputLabel for="name" value="Nama Lengkap" class="text-sm font-bold" />
+                            <div class="relative mt-1.5">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
@@ -56,7 +56,7 @@ const submit = () => {
                                 <TextInput
                                     id="name"
                                     type="text"
-                                    class="pl-9 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                    class="pl-10 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
                                     v-model="form.name"
                                     required
                                     autofocus
@@ -68,14 +68,14 @@ const submit = () => {
                         </div>
 
                         <!-- NPM (Nomor Pokok Mahasiswa) & Program Studi Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <!-- NPM -->
                             <div>
                                 <div class="flex items-center justify-between">
-                                    <InputLabel for="npm" value="NPM" class="text-xs font-bold" />
+                                    <InputLabel for="npm" value="NPM" class="text-sm font-bold" />
                                 </div>
-                                <div class="relative mt-1">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <div class="relative mt-1.5">
+                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
                                         </svg>
@@ -83,7 +83,7 @@ const submit = () => {
                                     <TextInput
                                         id="npm"
                                         type="text"
-                                        class="pl-9 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 uppercase font-mono"
+                                        class="pl-10 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 uppercase font-mono"
                                         v-model="form.npm"
                                         required
                                         placeholder="D1A2xxxx"
@@ -94,12 +94,12 @@ const submit = () => {
 
                             <!-- Program Studi -->
                             <div>
-                                <InputLabel for="study_program" value="Program Studi" class="text-xs font-bold" />
-                                <div class="relative mt-1">
+                                <InputLabel for="study_program" value="Program Studi" class="text-sm font-bold" />
+                                <div class="relative mt-1.5">
                                     <select
                                         id="study_program"
                                         v-model="form.study_program"
-                                        class="block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:border-blue-600 py-2.5 px-3"
+                                        class="block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:border-blue-600 py-2.5 px-3.5"
                                     >
                                         <option value="Sistem Informasi">Sistem Informasi</option>
                                     </select>
@@ -110,9 +110,9 @@ const submit = () => {
 
                         <!-- Email Input -->
                         <div>
-                            <InputLabel for="email" value="Alamat Email" class="text-xs font-bold" />
-                            <div class="relative mt-1">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <InputLabel for="email" value="Alamat Email" class="text-sm font-bold" />
+                            <div class="relative mt-1.5">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                                     </svg>
@@ -120,7 +120,7 @@ const submit = () => {
                                 <TextInput
                                     id="email"
                                     type="email"
-                                    class="pl-9 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                    class="pl-10 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
                                     v-model="form.email"
                                     required
                                     autocomplete="username"
@@ -132,9 +132,9 @@ const submit = () => {
 
                         <!-- Password Input with Show/Hide Toggle -->
                         <div>
-                            <InputLabel for="password" value="Kata Sandi" class="text-xs font-bold" />
-                            <div class="relative mt-1">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <InputLabel for="password" value="Kata Sandi" class="text-sm font-bold" />
+                            <div class="relative mt-1.5">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                     </svg>
@@ -142,7 +142,7 @@ const submit = () => {
                                 <TextInput
                                     id="password"
                                     :type="showPassword ? 'text' : 'password'"
-                                    class="pl-9 pr-9 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                    class="pl-10 pr-10 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
                                     v-model="form.password"
                                     required
                                     autocomplete="new-password"
@@ -151,7 +151,7 @@ const submit = () => {
                                 <button
                                     type="button"
                                     @click="showPassword = !showPassword"
-                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
                                     tabindex="-1"
                                 >
                                     <svg v-if="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,9 +168,9 @@ const submit = () => {
 
                         <!-- Konfirmasi Kata Sandi -->
                         <div>
-                            <InputLabel for="password_confirmation" value="Konfirmasi Kata Sandi" class="text-xs font-bold" />
-                            <div class="relative mt-1">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <InputLabel for="password_confirmation" value="Konfirmasi Kata Sandi" class="text-sm font-bold" />
+                            <div class="relative mt-1.5">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                     </svg>
@@ -178,7 +178,7 @@ const submit = () => {
                                 <TextInput
                                     id="password_confirmation"
                                     :type="showPasswordConfirmation ? 'text' : 'password'"
-                                    class="pl-9 pr-9 block w-full text-xs rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                                    class="pl-10 pr-10 py-2.5 block w-full text-sm rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
                                     v-model="form.password_confirmation"
                                     required
                                     autocomplete="new-password"
@@ -187,7 +187,7 @@ const submit = () => {
                                 <button
                                     type="button"
                                     @click="showPasswordConfirmation = !showPasswordConfirmation"
-                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
                                     tabindex="-1"
                                 >
                                     <svg v-if="!showPasswordConfirmation" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,7 +205,7 @@ const submit = () => {
                         <!-- Submit Button -->
                         <div class="pt-2">
                             <PrimaryButton
-                                class="w-full justify-center py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-xs font-bold text-white shadow-md shadow-blue-700/20 hover:shadow-blue-700/30 transition disabled:opacity-50"
+                                class="w-full justify-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-sm font-bold text-white shadow-md shadow-blue-700/20 hover:shadow-blue-700/30 transition disabled:opacity-50"
                                 :class="{ 'opacity-25': form.processing }"
                                 :disabled="form.processing"
                             >
@@ -223,8 +223,8 @@ const submit = () => {
                 </div>
 
                 <!-- Card Footer: Login Switcher & Document Verification Link -->
-                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                    <p class="text-xs text-center text-slate-500">
+                <div class="mt-7 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3.5">
+                    <p class="text-sm text-center text-slate-500">
                         Sudah memiliki akun terdaftar?
                         <Link
                             :href="route('login')"
@@ -238,7 +238,7 @@ const submit = () => {
                     <div class="pt-1">
                         <Link
                             :href="route('verify.index')"
-                            class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50/50 dark:bg-slate-950/50 transition group"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50/50 dark:bg-slate-950/50 transition group"
                         >
                             <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
