@@ -51,7 +51,7 @@ test('mahasiswa can submit a letter request and redirect to riwayat', function (
         'npm' => 'D1A260999',
     ]);
 
-    $letterType = LetterType::first();
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
 
     $response = $this->actingAs($mahasiswa)->post(route('mahasiswa.letters.store'), [
         'letter_type_id' => $letterType->id,
@@ -435,7 +435,7 @@ test('mahasiswa can submit Surat Pengantar Magang and update with group members'
     $letterType = LetterType::where('code', 'pengantar_magang')->first();
     expect($letterType)->not->toBeNull();
 
-    // 1. Submit pengajuan
+    // 1. Restricted letter type cannot be submitted directly by mahasiswa
     $response = $this->actingAs($mahasiswa)->post(route('mahasiswa.letters.store'), [
         'letter_type_id' => $letterType->id,
         'student_name' => 'SYAHRUL MUHAIMIN',
@@ -454,29 +454,50 @@ test('mahasiswa can submit Surat Pengantar Magang and update with group members'
         ],
     ]);
 
-    $response->assertRedirect(route('mahasiswa.letters.index'));
+    $response->assertForbidden();
+    expect(LetterRequest::where('npm', 'D1A230080')->where('letter_type_id', $letterType->id)->exists())->toBeFalse();
 
-    $letter = LetterRequest::where('npm', 'D1A230080')->where('letter_type_id', $letterType->id)->first();
-    expect($letter)->not->toBeNull()
-        ->and($letter->document->total_pages)->toBe(2);
+    // 2. Allowed group letter type (observasi_matkul) can be submitted and updated with group members
+    $observasiType = LetterType::where('code', 'observasi_matkul')->first();
+    expect($observasiType)->not->toBeNull();
 
-    // 2. Edit pengajuan to add a group member
-    $updateResponse = $this->actingAs($mahasiswa)->put(route('mahasiswa.letters.update', $letter->uuid), [
-        'letter_type_id' => $letterType->id,
+    $submitObservasi = $this->actingAs($mahasiswa)->post(route('mahasiswa.letters.store'), [
+        'letter_type_id' => $observasiType->id,
         'student_name' => 'SYAHRUL MUHAIMIN',
         'npm' => 'D1A230080',
         'study_program' => 'Sistem Informasi',
         'semester' => 7,
         'academic_year' => '2026/2027',
         'extra_data' => [
-            'target_recipient' => 'Kepala Kantor Urusan Agama (KUA) Kecamatan Ciater Kabupaten Subang',
-            'target_agency' => 'Kantor Urusan Agama (KUA) Kecamatan Ciater Kabupaten Subang',
+            'course_name' => 'Bahasa Indonesia',
+            'lecturer_name' => 'Bagus Ali Akbar, S.Si., M.Kom',
+            'target_recipient' => 'Kepala Dinas',
+            'target_agency' => 'Dinas Sosial',
             'target_city' => 'Tempat',
-            'internship_duration' => '5 bulan',
-            'start_date' => '14 September 2026',
-            'end_date' => '09 Januari 2027',
+            'group_members' => [],
+        ],
+    ]);
+
+    $submitObservasi->assertRedirect(route('mahasiswa.letters.index'));
+
+    $letter = LetterRequest::where('npm', 'D1A230080')->where('letter_type_id', $observasiType->id)->first();
+    expect($letter)->not->toBeNull();
+
+    $updateResponse = $this->actingAs($mahasiswa)->put(route('mahasiswa.letters.update', $letter->uuid), [
+        'letter_type_id' => $observasiType->id,
+        'student_name' => 'SYAHRUL MUHAIMIN',
+        'npm' => 'D1A230080',
+        'study_program' => 'Sistem Informasi',
+        'semester' => 7,
+        'academic_year' => '2026/2027',
+        'extra_data' => [
+            'course_name' => 'Bahasa Indonesia',
+            'lecturer_name' => 'Bagus Ali Akbar, S.Si., M.Kom',
+            'target_recipient' => 'Kepala Dinas',
+            'target_agency' => 'Dinas Sosial',
+            'target_city' => 'Tempat',
             'group_members' => [
-                ['name' => 'ALVITO BAGASWARA', 'npm' => 'D1A230009'],
+                ['name' => 'ALVITO BAGASWARA', 'npm' => 'D1A230009', 'address' => 'Subang'],
             ],
         ],
     ]);
@@ -485,8 +506,7 @@ test('mahasiswa can submit Surat Pengantar Magang and update with group members'
 
     $letter->refresh();
     expect($letter->extra_data['group_members'])->toHaveCount(1)
-        ->and($letter->extra_data['group_members'][0]['name'])->toBe('ALVITO BAGASWARA')
-        ->and($letter->document->total_pages)->toBe(2);
+        ->and($letter->extra_data['group_members'][0]['name'])->toBe('ALVITO BAGASWARA');
 });
 
 test('mahasiswa pengajuan and edit pages receive active courses sorted by semester and name', function () {

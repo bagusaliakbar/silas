@@ -7,7 +7,7 @@ test('guest or non-admin cannot access letter classifications', function () {
     $guestResponse = $this->get(route('settings.classifications.index'));
     $guestResponse->assertRedirect(route('login'));
 
-    $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+    $mahasiswa = User::factory()->mahasiswa()->create();
     $userResponse = $this->actingAs($mahasiswa)->get(route('settings.classifications.index'));
     $userResponse->assertForbidden();
 });

@@ -31,7 +31,7 @@ function generateTestPdf(string $title = 'Dokumen Resmi Test'): string
 }
 
 test('public verification index page can be accessed by guest', function () {
-    $response = $this->get(route('verification.index'));
+    $response = $this->get(route('verify.index'));
 
     $response->assertOk()
         ->assertInertia(fn ($page) => $page->component('Verification/Index'));
@@ -98,7 +98,7 @@ test('guest can verify authentic signed document via verification token and audi
             ->component('Verification/Show')
             ->where('verification.found', true)
             ->where('verification.is_intact', true)
-            ->where('verification.status', 'valid')
+            ->where('verification.status', 'signed')
             ->where('verification.tamper_detected', false)
             ->where('token', $token)
             ->has('qrDataUri')
@@ -112,7 +112,7 @@ test('guest can verify authentic signed document via verification token and audi
 });
 
 test('public verification of non-existent token returns not found status safely', function () {
-    $randomToken = 'invalid-token-uuid-' . Str::random(16);
+    $randomToken = 'invalid-token-uuid-'.Str::random(16);
 
     $response = $this->get(route('documents.verify', $randomToken));
 
@@ -147,7 +147,7 @@ test('guest can verify authentic signed pdf file upload', function () {
 
     $uploadedFile = UploadedFile::fake()->createWithContent('surat_mbkm_asli.pdf', $pdfContent);
 
-    $response = $this->post(route('verification.file'), [
+    $response = $this->post(route('verify.file'), [
         'pdf_file' => $uploadedFile,
     ]);
 
@@ -156,7 +156,7 @@ test('guest can verify authentic signed pdf file upload', function () {
             ->component('Verification/Index')
             ->where('verificationResult.found', true)
             ->where('verificationResult.is_intact', true)
-            ->where('verificationResult.status', 'valid')
+            ->where('verificationResult.status', 'signed')
         );
 });
 
@@ -175,7 +175,7 @@ test('guest uploading tampered or modified pdf file reports tamper detected and 
     $tamperedPdf = generateTestPdf('Surat Asli dari Dekan - DIUBAH SECARA ILEGAL');
     $uploadedTampered = UploadedFile::fake()->createWithContent('surat_diubah.pdf', $tamperedPdf);
 
-    $response = $this->post(route('verification.file'), [
+    $response = $this->post(route('verify.file'), [
         'pdf_file' => $uploadedTampered,
     ]);
 
@@ -191,10 +191,9 @@ test('guest uploading tampered or modified pdf file reports tamper detected and 
 test('public verification rejects non-pdf file uploads with validation error', function () {
     $nonPdfFile = UploadedFile::fake()->create('malicious.exe', 500, 'application/x-msdownload');
 
-    $response = $this->post(route('verification.file'), [
+    $response = $this->post(route('verify.file'), [
         'pdf_file' => $nonPdfFile,
     ]);
 
     $response->assertSessionHasErrors('pdf_file');
 });
-

@@ -7,7 +7,7 @@ test('guest or non-admin cannot access incoming letters', function () {
     $guestResponse = $this->get(route('incoming-letters.index'));
     $guestResponse->assertRedirect(route('login'));
 
-    $user = User::factory()->create(['role' => 'mahasiswa']);
+    $user = User::factory()->mahasiswa()->create();
     $userResponse = $this->actingAs($user)->get(route('incoming-letters.index'));
     $userResponse->assertForbidden();
 });

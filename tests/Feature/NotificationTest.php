@@ -71,7 +71,7 @@ test('user can mark all notifications as read', function () {
 test('submitting a letter creates notifications for student and officials', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $student = User::factory()->mahasiswa()->create();
-    $letterType = LetterType::first();
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
 
     $payload = [
         'letter_type_id' => $letterType->id,
@@ -204,7 +204,7 @@ test('submitting a letter sends email confirmation to applicant', function () {
     Notification::fake();
 
     $student = User::factory()->mahasiswa()->create(['email' => 'budi@unsub.ac.id']);
-    $letterType = LetterType::first();
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
 
     $this->actingAs($student)->post(route('mahasiswa.letters.store'), [
         'letter_type_id' => $letterType->id,

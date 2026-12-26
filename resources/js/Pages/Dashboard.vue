@@ -308,7 +308,7 @@ const getStatusBadge = (status) => {
                                         {{ letter.student_name }}
                                     </span>
                                     <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                                        {{ letter.npm || letter.user?.npm || '-' }}
+                                        {{ letter.npm || '-' }}
                                     </span>
                                 </div>
                                 <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 mt-1 flex-wrap">
@@ -503,7 +503,7 @@ const getStatusBadge = (status) => {
                                                     {{ letter.student_name }}
                                                 </h4>
                                                 <span
-                                                    v-if="letter.user?.role === 'mahasiswa' && !letter.admin_viewed_at"
+                                                    v-if="(letter.user_role === 'mahasiswa' || letter.user?.role === 'mahasiswa') && !letter.admin_viewed_at"
                                                     class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-cyan-100 text-cyan-800 dark:bg-cyan-900/70 dark:text-cyan-200 border border-cyan-200 dark:border-cyan-700"
                                                 >
                                                     BARU

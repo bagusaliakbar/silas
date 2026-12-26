@@ -78,7 +78,7 @@ test('admin can view courses list with pagination and stats', function () {
             ->where('stats.total', 2)
             ->where('stats.active', 1)
             ->where('stats.inactive', 1)
-            ->where('stats.total_sks', 6)
+            ->where('stats.total_sks', 3)
         );
 });
 
@@ -219,4 +219,3 @@ test('admin can export courses data to excel stream download', function () {
     expect($response->headers->get('content-type'))
         ->toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
-

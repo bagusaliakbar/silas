@@ -13,7 +13,7 @@ test('guest or mahasiswa cannot access archives index', function () {
     $guestResponse = $this->get(route('archives.index'));
     $guestResponse->assertRedirect(route('login'));
 
-    $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+    $mahasiswa = User::factory()->mahasiswa()->create();
     $userResponse = $this->actingAs($mahasiswa)->get(route('archives.index'));
     $userResponse->assertForbidden();
 });
@@ -21,14 +21,16 @@ test('guest or mahasiswa cannot access archives index', function () {
 test('admin can view archives list with stats and categories', function () {
     $admin = User::factory()->create(['role' => 'admin']);
 
-    $category = ArchiveCategory::create([
-        'name' => 'Surat Keputusan (SK)',
-        'code' => 'SK',
-        'letter_direction' => 'both',
-        'description' => 'Arsip SK Dekan',
-        'color' => 'indigo',
-        'is_active' => true,
-    ]);
+    $category = ArchiveCategory::firstOrCreate(
+        ['code' => 'SK'],
+        [
+            'name' => 'Surat Keputusan (SK)',
+            'letter_direction' => 'both',
+            'description' => 'Arsip SK Dekan',
+            'color' => 'indigo',
+            'is_active' => true,
+        ]
+    );
 
     Archive::create([
         'title' => 'SK Pengangkatan Dosen Tetap 2026',
@@ -262,9 +264,10 @@ test('archive outgoing letter requires signed status', function () {
         'user_id' => $user->id,
         'letter_type_id' => $letterType->id,
         'student_name' => $user->name,
-        'student_id' => '2022081001',
+        'npm' => '2022081001',
         'study_program' => 'Sistem Informasi',
         'semester' => 5,
+        'academic_year' => '2026/2027',
         'purpose' => 'Keperluan beasiswa',
         'status' => 'pending',
     ]);
@@ -281,14 +284,16 @@ test('archive outgoing letter requires signed status', function () {
         'signed_at' => now(),
     ]);
 
-    $category = ArchiveCategory::create([
-        'name' => 'Surat Keterangan',
-        'code' => 'SURAT_KETERANGAN',
-        'letter_direction' => 'keluar',
-        'description' => 'Arsip surat keterangan',
-        'color' => 'blue',
-        'is_active' => true,
-    ]);
+    $category = ArchiveCategory::firstOrCreate(
+        ['code' => 'SURAT_KETERANGAN'],
+        [
+            'name' => 'Surat Keterangan',
+            'letter_direction' => 'keluar',
+            'description' => 'Arsip surat keterangan',
+            'color' => 'blue',
+            'is_active' => true,
+        ]
+    );
 
     $successResponse = $this->actingAs($admin)->post(route('archives.outgoing', $pendingLetter));
     $successResponse->assertSessionHas('success');
@@ -304,7 +309,7 @@ test('admin can manage archive categories and cannot delete category in use', fu
     // 1. Store category
     $storeResponse = $this->actingAs($admin)->post(route('settings.archive-categories.store'), [
         'name' => 'Surat Tugas Dosen',
-        'code' => 'SURAT_TUGAS',
+        'code' => 'SURAT_TUGAS_TEST',
         'letter_direction' => 'keluar',
         'description' => 'Kategori surat tugas pengabdian dan pengajaran',
         'color' => 'purple',
@@ -312,13 +317,13 @@ test('admin can manage archive categories and cannot delete category in use', fu
     ]);
 
     $storeResponse->assertSessionHas('success');
-    $category = ArchiveCategory::where('code', 'SURAT_TUGAS')->first();
+    $category = ArchiveCategory::where('code', 'SURAT_TUGAS_TEST')->first();
     expect($category)->not->toBeNull();
 
     // 2. Update category
     $updateResponse = $this->actingAs($admin)->put(route('settings.archive-categories.update', $category), [
         'name' => 'Surat Tugas Pengabdian & Pengajaran',
-        'code' => 'SURAT_TUGAS',
+        'code' => 'SURAT_TUGAS_TEST',
         'letter_direction' => 'keluar',
         'description' => 'Deskripsi baru',
         'color' => 'indigo',
@@ -340,12 +345,11 @@ test('admin can manage archive categories and cannot delete category in use', fu
 
     $deleteResponse = $this->actingAs($admin)->delete(route('settings.archive-categories.destroy', $category));
     $deleteResponse->assertSessionHas('error');
-    expect(ArchiveCategory::where('code', 'SURAT_TUGAS')->exists())->toBeTrue();
+    expect(ArchiveCategory::where('code', 'SURAT_TUGAS_TEST')->exists())->toBeTrue();
 
     // 4. Detach archive and delete -> should succeed
     Archive::where('archive_category_id', $category->id)->delete();
     $deleteSuccessResponse = $this->actingAs($admin)->delete(route('settings.archive-categories.destroy', $category));
     $deleteSuccessResponse->assertSessionHas('success');
-    expect(ArchiveCategory::where('code', 'SURAT_TUGAS')->exists())->toBeFalse();
+    expect(ArchiveCategory::where('code', 'SURAT_TUGAS_TEST')->exists())->toBeFalse();
 });
-

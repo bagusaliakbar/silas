@@ -7,6 +7,7 @@ use App\Models\Document;
 use App\Models\IncomingLetter;
 use App\Models\LetterRequest;
 use App\Models\SigningOfficial;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -32,19 +33,15 @@ class DashboardController extends Controller
             ->selectRaw("SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) as pending")
             ->selectRaw("SUM(CASE WHEN status = 'signed' THEN 1 ELSE 0 END) as signed")
             ->selectRaw("SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected")
+            ->selectRaw("SUM(CASE WHEN status = 'submitted' AND admin_viewed_at IS NULL AND EXISTS (SELECT 1 FROM users WHERE users.id = letter_requests.user_id AND users.role = 'mahasiswa') THEN 1 ELSE 0 END) as new_student_count")
             ->first();
-
-        $newStudentQuery = LetterRequest::query()
-            ->where('status', 'submitted')
-            ->whereNull('admin_viewed_at')
-            ->whereHas('user', fn ($q) => $q->where('role', 'mahasiswa'));
 
         $letterStats = [
             'total' => (int) ($letterCounts->total ?? 0),
             'pending' => (int) ($letterCounts->pending ?? 0),
             'signed' => (int) ($letterCounts->signed ?? 0),
             'rejected' => (int) ($letterCounts->rejected ?? 0),
-            'new_student_count' => (clone $newStudentQuery)->count(),
+            'new_student_count' => (int) ($letterCounts->new_student_count ?? 0),
         ];
 
         // 2. Consolidated Document Stats (single query)
@@ -85,13 +82,23 @@ class DashboardController extends Controller
         ];
 
         // 4. Queues & Activity Feeds
-        $newStudentLetters = (clone $newStudentQuery)
-            ->with(['letterType', 'user:id,name,role,npm'])
-            ->latest()
-            ->take(5)
-            ->get();
+        $newStudentLetters = $letterStats['new_student_count'] > 0
+            ? LetterRequest::with(['letterType'])
+                ->where('status', 'submitted')
+                ->whereNull('admin_viewed_at')
+                ->whereHas('user', fn ($q) => $q->where('role', 'mahasiswa'))
+                ->latest()
+                ->take(5)
+                ->get()
+            : collect();
 
-        $pendingLetters = LetterRequest::with(['letterType', 'document', 'user:id,name,role'])
+        $pendingLetters = LetterRequest::with(['letterType', 'document'])
+            ->select('letter_requests.*')
+            ->addSelect([
+                'user_role' => User::select('role')
+                    ->whereColumn('users.id', 'letter_requests.user_id')
+                    ->limit(1),
+            ])
             ->where('status', 'submitted')
             ->latest()
             ->take(6)

@@ -42,6 +42,10 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'role' => 'mahasiswa',
             'npm' => 'D1A'.fake()->numerify('######'),
+            'phone' => '0812'.fake()->numerify('########'),
+            'birth_place' => 'Subang',
+            'birth_date' => '2004-05-15',
+            'address' => 'Jl. Arif Rahman Hakim No. 8 Subang',
         ]);
     }
 

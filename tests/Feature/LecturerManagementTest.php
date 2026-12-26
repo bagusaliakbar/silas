@@ -7,13 +7,13 @@ test('guest or mahasiswa cannot access lecturers index', function () {
     $guestResponse = $this->get(route('settings.lecturers.index'));
     $guestResponse->assertRedirect(route('login'));
 
-    $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+    $mahasiswa = User::factory()->mahasiswa()->create();
     $userResponse = $this->actingAs($mahasiswa)->get(route('settings.lecturers.index'));
     $userResponse->assertForbidden();
 });
 
 test('mahasiswa cannot perform lecturer crud or toggle', function () {
-    $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+    $mahasiswa = User::factory()->mahasiswa()->create();
     $lecturer = Lecturer::create([
         'name' => 'Dr. H. Ahmad Fauzi, M.Kom.',
         'nidn' => '0412058001',
@@ -198,4 +198,3 @@ test('lecturers search endpoint returns active lecturers for autocomplete', func
         ->assertJsonFragment(['name' => 'Rahmat Hidayat, M.Cs.'])
         ->assertJsonMissing(['name' => 'Rahmat Non-Aktif, M.Kom.']);
 });
-

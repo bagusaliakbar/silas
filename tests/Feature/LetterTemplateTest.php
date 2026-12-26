@@ -191,13 +191,13 @@ test('admin can preview Surat Pengantar Magang template with 2 pages and attachm
     $response->assertOk()
         ->assertJson([
             'success' => true,
-            'totalPages' => 2,
         ]);
 
     $pdfBase64 = $response->json('pdfBase64');
     expect($pdfBase64)->not->toBeNull();
     $pdfRaw = base64_decode($pdfBase64);
-    expect($pdfRaw)->toStartWith('%PDF-');
+    expect($pdfRaw)->toStartWith('%PDF-')
+        ->and($pdfRaw)->toContain('/Count 2');
 });
 
 test('admin can access create new template form', function () {

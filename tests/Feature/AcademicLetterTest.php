@@ -30,7 +30,7 @@ test('user can view letter creation form with active letter types and available 
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page->component('Letters/Create')
-        ->has('letterTypes', 17)
+        ->has('letterTypes', 25)
         ->has('signers', 3)
     );
 });
@@ -398,9 +398,8 @@ test('admin can create Surat Pengantar Magang and PDF is generated with 2 pages 
 });
 
 test('user can request Surat Pengantar Izin PKL and 1-page PDF is generated with table and narrative', function () {
-    $user = User::factory()->create([
+    $user = User::factory()->mahasiswa()->create([
         'name' => 'FUTYK CHUSNUL CHOTIMAH',
-        'role' => 'mahasiswa',
     ]);
 
     $letterType = LetterType::where('code', 'pengantar_pkl')->first();
@@ -440,9 +439,8 @@ test('user can request Surat Pengantar Izin PKL and 1-page PDF is generated with
 });
 
 test('user can request Surat Izin Mengikuti Ujian and 2-page PDF is generated with schedule attachment', function () {
-    $user = User::factory()->create([
+    $user = User::factory()->mahasiswa()->create([
         'name' => 'ANGGI ARIYANTI',
-        'role' => 'mahasiswa',
     ]);
 
     $letterType = LetterType::where('code', 'izin_mengikuti_ujian')->first();
@@ -487,9 +485,8 @@ test('user can request Surat Izin Mengikuti Ujian and 2-page PDF is generated wi
 });
 
 test('user can request Surat Pengantar Ujian Susulan and 1-page PDF is generated with exact official memo format', function () {
-    $user = User::factory()->create([
+    $user = User::factory()->mahasiswa()->create([
         'name' => 'NURUL FATURROHMA D',
-        'role' => 'mahasiswa',
     ]);
 
     $letterType = LetterType::where('code', 'ujian_susulan')->first();
@@ -524,9 +521,8 @@ test('user can request Surat Pengantar Ujian Susulan and 1-page PDF is generated
 });
 
 test('user can request Surat Pengantar Perbaikan Nilai and 1-page PDF is generated with exact official memo format', function () {
-    $user = User::factory()->create([
+    $user = User::factory()->mahasiswa()->create([
         'name' => 'MOCHAMAD ALKASYAH',
-        'role' => 'mahasiswa',
     ]);
 
     $letterType = LetterType::where('code', 'perbaikan_nilai')->first();
@@ -560,14 +556,13 @@ test('user can request Surat Pengantar Perbaikan Nilai and 1-page PDF is generat
 });
 
 test('user can request Surat Keterangan Yudisium and 1-page PDF is generated with exact official memo format', function () {
-    $user = User::factory()->create([
+    $user = User::factory()->mahasiswa()->create([
         'name' => 'HAFIDZ ARIMANSYAH',
-        'role' => 'mahasiswa',
     ]);
 
     $letterType = LetterType::where('code', 'keterangan_yudisium')->first();
     expect($letterType)->not->toBeNull()
-        ->and($letterType->letter_code)->toBe('PD.1.3/FIK-US');
+        ->and($letterType->letter_code)->toBe('D/FIK-US');
 
     $response = $this->actingAs($user)->post(route('letters.store'), [
         'letter_type_id' => $letterType->id,
@@ -593,7 +588,7 @@ test('user can request Surat Keterangan Yudisium and 1-page PDF is generated wit
 
     $response->assertRedirect(route('letters.show', $letter->uuid));
 
-    expect($letter->letter_number)->toContain('PD.1.3/FIK-US')
+    expect($letter->letter_number)->toContain('D/FIK-US')
         ->and($letter->document_id)->not->toBeNull()
         ->and($letter->document->total_pages)->toBe(1)
         ->and(Storage::disk('local')->exists($letter->document->file_path))->toBeTrue();
@@ -924,7 +919,7 @@ test('admin dashboard returns unread student letter queue capped at 5', function
             ->where('letterStats.new_student_count', 6)
             ->has('newStudentLetters', 5)
             ->has('pendingLetters', 6, fn ($item) => $item
-                ->has('user')
+                ->has('user_role')
                 ->etc()
             )
         );

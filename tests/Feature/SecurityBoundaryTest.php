@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Archive;
 use App\Models\DigitalCertificate;
 use App\Models\Document;
 use App\Models\LetterRequest;
@@ -22,7 +23,7 @@ beforeEach(function () {
 test('mahasiswa cannot view edit page or update another student letter request (IDOR)', function () {
     $studentA = User::factory()->mahasiswa()->create(['npm' => 'D1A200001']);
     $studentB = User::factory()->mahasiswa()->create(['npm' => 'D1A200002']);
-    $type = LetterType::first();
+    $type = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
 
     $letter = LetterRequest::create([
         'user_id' => $studentA->id,
@@ -58,7 +59,7 @@ test('mahasiswa cannot view edit page or update another student letter request (
 test('mahasiswa cannot delete or download another student letter request (IDOR)', function () {
     $studentA = User::factory()->mahasiswa()->create(['npm' => 'D1A200001']);
     $studentB = User::factory()->mahasiswa()->create(['npm' => 'D1A200002']);
-    $type = LetterType::first();
+    $type = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
 
     $letter = LetterRequest::create([
         'user_id' => $studentA->id,
@@ -87,7 +88,7 @@ test('mahasiswa cannot delete or download another student letter request (IDOR)'
 test('mahasiswa cannot forge user_id or status during letter submission', function () {
     $studentA = User::factory()->mahasiswa()->create(['npm' => 'D1A200001']);
     $studentB = User::factory()->mahasiswa()->create(['npm' => 'D1A200002']);
-    $type = LetterType::first();
+    $type = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
 
     // Student A attempts to submit on behalf of Student B with pre-approved signed status
     $response = $this->actingAs($studentA)->post(route('mahasiswa.letters.store'), [
@@ -176,6 +177,7 @@ test('user cannot access, set default, download, or delete another user digital 
         'name' => 'Sertifikat Pejabat A',
         'serial_number' => 'SERIAL-A-001',
         'certificate_path' => $certPath,
+        'private_key_path' => 'certificates/'.$userA->id.'/key.pem',
         'valid_from' => now(),
         'valid_to' => now()->addYear(),
         'is_active' => true,
@@ -209,6 +211,7 @@ test('downloading certificate with missing physical file returns 404', function 
         'name' => 'Ghost Certificate',
         'serial_number' => 'GHOST-001',
         'certificate_path' => 'certificates/non_existent.crt',
+        'private_key_path' => 'certificates/non_existent.pem',
         'valid_from' => now(),
         'valid_to' => now()->addYear(),
         'is_active' => true,
@@ -224,7 +227,7 @@ test('downloading certificate with missing physical file returns 404', function 
 
 test('unrelated user cannot access studio, stream, sign field, or process signing of another user document', function () {
     $owner = User::factory()->create();
-    $stranger = User::factory()->create();
+    $stranger = User::factory()->mahasiswa()->create();
 
     $filePath = 'documents/'.$owner->id.'/contract.pdf';
     Storage::disk('local')->put($filePath, '%PDF-1.4 mock content');
@@ -314,6 +317,5 @@ test('archive upload rejects unsupported file extensions', function () {
     ]);
 
     $response->assertSessionHasErrors(['file']);
-    expect(Document::count())->toBe(0);
+    expect(Archive::count())->toBe(0);
 });
-

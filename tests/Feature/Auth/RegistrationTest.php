@@ -16,7 +16,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('profile.edit', absolute: false));
 });
 
 test('new mahasiswa can register with npm and study program', function () {
@@ -30,7 +30,7 @@ test('new mahasiswa can register with npm and study program', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('profile.edit', absolute: false));
 
     $this->assertDatabaseHas('users', [
         'name' => 'Agus Santoso',
