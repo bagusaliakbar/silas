@@ -8,6 +8,10 @@ defineProps({
         type: Boolean,
         default: false,
     },
+    hideFooter: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
@@ -49,16 +53,15 @@ defineProps({
         <ToastNotification />
 
         <!-- FOOTER -->
-        <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 py-4 px-4 text-center">
+        <footer v-if="!hideFooter" class="border-t border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 py-4 px-4 text-center">
             <div class="w-full px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                 <div>
-                    © 2026 <strong>Fakultas Ilmu Komputer Universitas Subang</strong> • 
+                    © 2026 <strong>Fakultas Ilmu Komputer Universitas Subang</strong>
                 </div>
                 <div class="flex items-center gap-3 text-slate-400">
                     <span>Sistem Informasi Layanan Surat</span>
                     <span>•</span>
                     <span>SILAS v1.0</span>
-                    <ThemeToggle v-if="hideHeader" />
                 </div>
             </div>
         </footer>

@@ -6,6 +6,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps({
@@ -86,7 +87,7 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout :hide-header="true">
+    <GuestLayout :hide-header="true" :hide-footer="true">
         <Head title="Masuk" />
 
         <div class="w-full max-w-lg mx-auto py-4 sm:py-8">
@@ -346,6 +347,12 @@ const submit = () => {
                                 </svg>
                                 <span>Hanya ingin mengecek keaslian dokumen PDF? Klik di sini</span>
                             </Link>
+                        </div>
+
+                        <!-- Compact Embedded Footer -->
+                        <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+                            <span>© 2026 <strong class="font-semibold text-slate-500 dark:text-slate-400">Fasilkom UNSUB</strong> • SILAS v1.0</span>
+                            <ThemeToggle class="scale-90 origin-right" />
                         </div>
                     </div>
             </div>
