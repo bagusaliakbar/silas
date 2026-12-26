@@ -89,157 +89,9 @@ const submit = () => {
     <GuestLayout>
         <Head title="Masuk" />
 
-        <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch py-2 sm:py-6">
-            <!-- LEFT COLUMN: INSTITUTIONAL BRANDING & BENTO SERVICES GRID (7 Cols) -->
-            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                <!-- Subtle Ambient Glow -->
-                <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-blue-500/5 blur-3xl"></div>
-                <div class="pointer-events-none absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-indigo-500/5 blur-3xl"></div>
-
-                <!-- Top: Welcome Title -->
-                <div class="relative z-10 space-y-2">
-                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-snug pt-1">
-                        Sistem Informasi Layanan Surat (SILAS)
-                    </h1>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-                        Fakultas Ilmu Komputer Universitas Subang
-                    </p>
-                </div>
-
-                <!-- Middle: BENTO GRID 4 LAYANAN UTAMA SILAS -->
-                <div class="relative z-10 my-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 bento-perspective">
-                    <!-- 1. Surat Akademik Mahasiswa -->
-                    <div class="bento-card group relative p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-white dark:hover:bg-slate-900 transition-all duration-300">
-                        <span class="absolute top-3.5 right-4 text-[10px] font-mono font-bold text-slate-300 dark:text-slate-700 group-hover:text-blue-500/60 transition-colors">01</span>
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xs flex items-center justify-center shrink-0 text-blue-600 dark:text-blue-400 group-hover:border-blue-200 group-hover:bg-blue-50/50 dark:group-hover:bg-blue-950/50 transition-all duration-300">
-                                <!-- Academic Cap / Mortarboard Duotone -->
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                    <path d="M12 4L3 8.5L12 13L21 8.5L12 4Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-                                    <path d="M6.5 10.5V15.5C6.5 17.1569 8.96243 18.5 12 18.5C15.0376 18.5 17.5 17.1569 17.5 15.5V10.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M21 8.5V14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0 pr-5">
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                                    Surat Akademik
-                                </h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                    Pengajuan surat aktif kuliah, pengantar magang/KP, izin penelitian, & administrasi akademik.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Surat Keputusan (SK Dekan) -->
-                    <div class="bento-card group relative p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-900 transition-all duration-300">
-                        <span class="absolute top-3.5 right-4 text-[10px] font-mono font-bold text-slate-300 dark:text-slate-700 group-hover:text-indigo-500/60 transition-colors">02</span>
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xs flex items-center justify-center shrink-0 text-indigo-600 dark:text-indigo-400 group-hover:border-indigo-200 group-hover:bg-indigo-50/50 dark:group-hover:bg-indigo-950/50 transition-all duration-300">
-                                <!-- Official Ribbon Seal / Decree Badge Duotone -->
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                    <circle cx="12" cy="9.5" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.75" />
-                                    <path d="M9.8 9.5L11.3 11L14.3 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M9 14.2L7.5 20L12 17.8L16.5 20L15 14.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0 pr-5">
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                                    Surat Keputusan (SK)
-                                </h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                    Penerbitan SK Pembimbing Tugas Akhir, BKP MBKM, penguji, serta kepanitiaan resmi fakultas.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. Nota Kesepahaman (MoU) -->
-                    <div class="bento-card group relative p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-sky-300 dark:hover:border-sky-700 hover:bg-white dark:hover:bg-slate-900 transition-all duration-300">
-                        <span class="absolute top-3.5 right-4 text-[10px] font-mono font-bold text-slate-300 dark:text-slate-700 group-hover:text-sky-500/60 transition-colors">03</span>
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xs flex items-center justify-center shrink-0 text-sky-600 dark:text-sky-400 group-hover:border-sky-200 group-hover:bg-sky-50/50 dark:group-hover:bg-sky-950/50 transition-all duration-300">
-                                <!-- Signed Contract / Partnership Document Duotone -->
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                    <rect x="4" y="3.5" width="13" height="17" rx="2.5" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.75" />
-                                    <path d="M8 8H13M8 11.5H11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-                                    <path d="M14.5 16.5L19.5 11.5C20.1 10.9 21 10.9 21.5 11.5C22.1 12.1 22.1 13 21.5 13.5L16.5 18.5L13.5 19.2L14.5 16.5Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0 pr-5">
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                                    Nota Kesepahaman (MoU)
-                                </h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                    Penyusunan dokumen perjanjian kerja sama magang & kemitraan institusi secara terstandarisasi.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. Verifikasi Dokumen & QR (Clickable Link to Verify) -->
-                    <Link
-                        :href="route('verify.index')"
-                        class="bento-card group relative p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-white dark:hover:bg-slate-900 transition-all duration-300 block"
-                    >
-                        <span class="absolute top-3.5 right-4 text-[10px] font-mono font-bold text-slate-300 dark:text-slate-700 group-hover:text-emerald-500/70 transition-colors">04</span>
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xs flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400 group-hover:border-emerald-200 group-hover:bg-emerald-50/50 dark:group-hover:bg-emerald-950/50 transition-all duration-300">
-                                <!-- QR Matrix + Verification Badge Duotone -->
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                    <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.75" />
-                                    <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.75" />
-                                    <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.75" />
-                                    <path d="M14 17.2L16.2 19.4L20.5 14.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                            </div>
-                            <div class="min-w-0 flex-1 pr-5">
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                                    Verifikasi & QR Code
-                                </h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                    Validasi keaslian tanda tangan digital X.509 & pindai QR Code dokumen tanpa perlu login.
-                                </p>
-                            </div>
-                        </div>
-                    </Link>
-                </div>
-
-                <!-- Bottom: Key Security Features Pill List -->
-                <div class="relative z-10 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                    <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <div class="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                            </svg>
-                        </div>
-                        <span class="font-medium text-[11px]">Sertifikat Digital X.509</span>
-                    </div>
-
-                    <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <div class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                        </div>
-                        <span class="font-medium text-[11px]">Integritas SHA-256</span>
-                    </div>
-
-                    <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <div class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                            </svg>
-                        </div>
-                        <span class="font-medium text-[11px]">Verifikasi QR Instan</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT COLUMN: LOGIN FORM CARD (5 Cols) -->
-            <div class="lg:col-span-5 flex">
-                <div
-                    class="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between relative transition-colors duration-300"
+        <div class="w-full max-w-md mx-auto py-4 sm:py-8">
+            <div
+                class="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between relative transition-colors duration-300"
                     :class="{
                         'ring-2 ring-blue-500/25 border-blue-300 dark:border-blue-800': focusedField === 'login',
                         'ring-2 ring-indigo-500/30 border-indigo-300 dark:border-indigo-800': focusedField === 'password',
@@ -479,27 +331,12 @@ const submit = () => {
                             </Link>
                         </div>
                     </div>
-                </div>
             </div>
         </div>
     </GuestLayout>
 </template>
 
 <style scoped>
-.bento-perspective {
-    perspective: 900px;
-}
-
-.bento-card {
-    transform-style: preserve-3d;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.bento-card:hover {
-    transform: translateY(-4px) rotateX(3deg) rotateY(-2deg);
-    box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.08);
-}
-
 /* ============================================================
    3D REACTIVE CYBER GUARDIAN / LOCK CORE IN FORM HEADER
    ============================================================ */
