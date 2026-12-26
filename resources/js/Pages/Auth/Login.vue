@@ -6,6 +6,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps({
@@ -86,7 +87,7 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
+    <GuestLayout :hide-header="true">
         <Head title="Masuk" />
 
         <div class="w-full max-w-lg mx-auto py-4 sm:py-8">
@@ -102,6 +103,26 @@ const submit = () => {
                     <div class="pointer-events-none absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-indigo-500/10 blur-2xl"></div>
 
                     <div class="relative z-10">
+                        <!-- Embedded Brand & Theme Header -->
+                        <div class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
+                            <Link :href="route('login')" class="flex items-center gap-3 group">
+                                <img
+                                    src="/images/logos/universitas-subang.png"
+                                    alt="Logo Universitas Subang"
+                                    class="h-10 w-auto object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
+                                />
+                                <div class="flex flex-col text-left">
+                                    <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white leading-tight">
+                                        S I L A S
+                                    </span>
+                                    <span class="text-[12px] font-extrabold tracking-wider uppercase text-amber-600 dark:text-amber-400 leading-none mt-0.5">
+                                        FASILKOM UNSUB
+                                    </span>
+                                </div>
+                            </Link>
+                            <ThemeToggle />
+                        </div>
+
                         <!-- 3D REACTIVE SECURITY CORE & HEADER -->
                         <div class="mb-6 flex items-center justify-between gap-4">
                             <div>
