@@ -88,6 +88,15 @@ class LetterController extends Controller
                 ->whereNull('admin_viewed_at')
                 ->whereHas('user', fn (Builder $q) => $q->where('role', 'mahasiswa'));
         }
+
+        if ($request->input('pickup_status') === 'pending') {
+            $query->where('status', 'signed')
+                ->where('can_download_pdf', false)
+                ->whereNull('picked_up_at');
+        } elseif ($request->input('pickup_status') === 'picked_up') {
+            $query->where('status', 'signed')
+                ->whereNotNull('picked_up_at');
+        }
     }
 
     /**
@@ -113,12 +122,19 @@ class LetterController extends Controller
             ->whereHas('user', fn (Builder $q) => $q->where('role', 'mahasiswa'))
             ->count();
 
+        $pendingPickupCount = LetterRequest::query()
+            ->where('status', 'signed')
+            ->where('can_download_pdf', false)
+            ->whereNull('picked_up_at')
+            ->count();
+
         $stats = [
             'total' => (int) ($statCounts->total ?? 0),
             'submitted' => (int) ($statCounts->submitted ?? 0),
             'signed' => (int) ($statCounts->signed ?? 0),
             'rejected' => (int) ($statCounts->rejected ?? 0),
             'new_student_count' => $newStudentCount,
+            'pending_pickup_count' => $pendingPickupCount,
         ];
 
         $letterTypes = LetterType::query()
@@ -128,7 +144,7 @@ class LetterController extends Controller
 
         return Inertia::render('Letters/Index', [
             'letters' => $letters,
-            'filters' => $request->only(['search', 'status', 'letter_type_id', 'study_program', 'date_from', 'date_to', 'new_student']),
+            'filters' => $request->only(['search', 'status', 'letter_type_id', 'study_program', 'date_from', 'date_to', 'new_student', 'pickup_status']),
             'stats' => $stats,
             'letterTypes' => $letterTypes,
             'studyPrograms' => [
@@ -572,6 +588,66 @@ class LetterController extends Controller
         ));
 
         return back()->with('success', 'Permohonan surat ditolak.');
+    }
+
+    /**
+     * Record or undo physical document pickup at Tata Usaha Fakultas.
+     */
+    public function markPickedUp(LetterRequest $letter, Request $request): RedirectResponse
+    {
+        if ($request->user()->isMahasiswa()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        if ($letter->status !== 'signed') {
+            return back()->with('error', 'Hanya surat yang sudah disahkan yang dapat dicatat pengambilannya.');
+        }
+
+        if ($request->boolean('undo')) {
+            $letter->update([
+                'picked_up_at' => null,
+                'picked_up_by_name' => null,
+                'picked_up_officer_id' => null,
+                'picked_up_officer_name' => null,
+            ]);
+
+            return back()->with('success', 'Status pengambilan berkas fisik berhasil dibatalkan.');
+        }
+
+        $validated = $request->validate([
+            'picked_up_by_name' => ['required', 'string', 'max:255'],
+            'pickup_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $payload = [
+            'picked_up_at' => now(),
+            'picked_up_by_name' => trim($validated['picked_up_by_name']),
+            'picked_up_officer_id' => $request->user()->id,
+            'picked_up_officer_name' => $request->user()->name,
+        ];
+
+        if ($request->filled('pickup_note')) {
+            $payload['pickup_note'] = trim($validated['pickup_note']);
+        }
+
+        $letter->update($payload);
+        $letter->load(['user', 'letterType']);
+
+        if ($letter->user && $letter->user->id !== $request->user()->id) {
+            $letterTypeName = $letter->letterType?->name ?? 'Surat Akademik';
+            $letterNumber = $letter->letter_number ?? '-';
+
+            $letter->user->notify(new SystemActivityNotification(
+                title: 'Berkas Surat Telah Diambil',
+                message: "Berkas fisik {$letterTypeName} ({$letterNumber}) telah diambil oleh {$payload['picked_up_by_name']} (Petugas TU: {$payload['picked_up_officer_name']}).",
+                url: $letter->user->isMahasiswa() ? route('mahasiswa.letters.index') : route('letters.show', $letter->uuid),
+                category: 'letter_picked_up',
+                icon: 'check-circle',
+                letter: $letter
+            ));
+        }
+
+        return back()->with('success', 'Serah terima berkas fisik berhasil dicatat.');
     }
 
     /**

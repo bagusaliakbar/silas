@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import MailDispatch3D from '@/Components/MailDispatch3D.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDateTime } from '@/Composables/useDateFormat';
 
 const props = defineProps({
     user: Object,
@@ -306,6 +307,16 @@ const formatDate = (dateStr) => {
                                                 </svg>
                                                 <span>Unduh PDF</span>
                                             </a>
+                                            <span
+                                                v-else-if="letter.status === 'signed' && letter.picked_up_at"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800"
+                                                :title="`Diambil oleh ${letter.picked_up_by_name} pada ${formatDateTime(letter.picked_up_at)} WIB${letter.picked_up_officer_name ? ` • Petugas TU: ${letter.picked_up_officer_name}` : ''}`"
+                                            >
+                                                <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                Berkas Sudah Diambil
+                                            </span>
                                             <span
                                                 v-else-if="letter.status === 'signed'"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800"

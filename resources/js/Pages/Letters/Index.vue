@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
-import { formatRelativeTime } from '@/Composables/useDateFormat';
+import Modal from '@/Components/Modal.vue';
+import { formatDateTime, formatRelativeTime } from '@/Composables/useDateFormat';
 
 const props = defineProps({
     letters: Object,
@@ -26,10 +27,12 @@ const studyProgram = ref(props.filters?.study_program || 'all');
 const dateFrom = ref(props.filters?.date_from || '');
 const dateTo = ref(props.filters?.date_to || '');
 const newStudentOnly = ref(Boolean(props.filters?.new_student));
+const pickupStatus = ref(props.filters?.pickup_status || 'all');
 const showAdvancedFilters = ref(
     Boolean(
         (props.filters?.letter_type_id && props.filters.letter_type_id !== 'all') ||
         (props.filters?.study_program && props.filters.study_program !== 'all') ||
+        (props.filters?.pickup_status && props.filters.pickup_status !== 'all') ||
         props.filters?.date_from ||
         props.filters?.date_to
     )
@@ -43,13 +46,14 @@ const buildFilterQuery = () => ({
     date_from: dateFrom.value || undefined,
     date_to: dateTo.value || undefined,
     new_student: newStudentOnly.value ? 1 : undefined,
+    pickup_status: pickupStatus.value !== 'all' ? pickupStatus.value : undefined,
 });
 
 const exportUrl = computed(() => route('letters.export', buildFilterQuery()));
 
 const isFiltering = ref(false);
 let searchTimeout = null;
-watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo, newStudentOnly], () => {
+watch([search, status, letterTypeId, studyProgram, dateFrom, dateTo, newStudentOnly, pickupStatus], () => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
         selectedUuids.value = [];
@@ -70,6 +74,46 @@ const toggleNewStudentFilter = () => {
     newStudentOnly.value = !newStudentOnly.value;
 };
 
+const togglePendingPickupFilter = () => {
+    pickupStatus.value = pickupStatus.value === 'pending' ? 'all' : 'pending';
+};
+
+const showPickupModal = ref(false);
+const pickupTarget = ref(null);
+const pickupByName = ref('');
+const pickupNoteInput = ref('');
+const isSubmittingPickup = ref(false);
+
+const openPickupModal = (letter) => {
+    pickupTarget.value = letter;
+    pickupByName.value = letter.picked_up_by_name || letter.student_name || '';
+    pickupNoteInput.value = letter.pickup_note || '';
+    showPickupModal.value = true;
+};
+
+const submitPickup = () => {
+    if (!pickupTarget.value || !pickupByName.value.trim()) return;
+
+    isSubmittingPickup.value = true;
+    router.patch(
+        route('letters.mark-picked-up', pickupTarget.value.uuid),
+        {
+            picked_up_by_name: pickupByName.value.trim(),
+            pickup_note: pickupNoteInput.value.trim() || null,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                showPickupModal.value = false;
+                pickupTarget.value = null;
+            },
+            onFinish: () => {
+                isSubmittingPickup.value = false;
+            },
+        }
+    );
+};
+
 const resetFilters = () => {
     search.value = '';
     status.value = 'all';
@@ -78,6 +122,7 @@ const resetFilters = () => {
     dateFrom.value = '';
     dateTo.value = '';
     newStudentOnly.value = false;
+    pickupStatus.value = 'all';
 };
 
 const hasActiveFilters = computed(() => {
@@ -88,7 +133,8 @@ const hasActiveFilters = computed(() => {
         studyProgram.value !== 'all' ||
         !!dateFrom.value ||
         !!dateTo.value ||
-        newStudentOnly.value
+        newStudentOnly.value ||
+        pickupStatus.value !== 'all'
     );
 });
 
@@ -477,7 +523,7 @@ const executeDelete = () => {
                     <!-- Advanced Filter Controls -->
                     <div
                         v-if="showAdvancedFilters"
-                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
                     >
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
@@ -529,6 +575,20 @@ const executeDelete = () => {
                                 type="date"
                                 class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                             />
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                Pengambilan Fisik (TU)
+                            </label>
+                            <select
+                                v-model="pickupStatus"
+                                class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                            >
+                                <option value="all">Semua Pengambilan</option>
+                                <option value="pending">Belum Diambil di TU</option>
+                                <option value="picked_up">Sudah Diambil</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -635,6 +695,22 @@ const executeDelete = () => {
                                 ></span>
                             </span>
                             <span>{{ stats.new_student_count }} Ajuan Baru Mahasiswa</span>
+                        </button>
+
+                        <button
+                            v-if="stats?.pending_pickup_count > 0 || pickupStatus === 'pending'"
+                            type="button"
+                            @click="togglePendingPickupFilter"
+                            :class="[
+                                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer',
+                                pickupStatus === 'pending'
+                                    ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                                    : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-amber-900/60'
+                            ]"
+                            :title="pickupStatus === 'pending' ? 'Klik untuk menampilkan semua surat' : 'Klik untuk memfilter berkas fisik yang belum diambil di TU'"
+                        >
+                            <span class="w-2 h-2 rounded-full" :class="pickupStatus === 'pending' ? 'bg-white' : 'bg-amber-500'"></span>
+                            <span>{{ stats?.pending_pickup_count || 0 }} Belum Diambil di TU</span>
                         </button>
                     </div>
 
@@ -822,6 +898,24 @@ const executeDelete = () => {
                                                 <span :class="['w-1.5 h-1.5 rounded-full', letter.can_download_pdf ? 'bg-emerald-500' : 'bg-amber-500']"></span>
                                                 <span>{{ letter.can_download_pdf ? 'Unduh Aktif' : 'Cetak Fakultas' }}</span>
                                             </button>
+                                            <template v-if="letter.status === 'signed' && !letter.can_download_pdf">
+                                                <span
+                                                    v-if="letter.picked_up_at"
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800"
+                                                    :title="`Diambil oleh ${letter.picked_up_by_name} pada ${formatDateTime(letter.picked_up_at)} WIB${letter.picked_up_officer_name ? ` • Petugas TU: ${letter.picked_up_officer_name}` : ''}`"
+                                                >
+                                                    ✓ Sudah Diambil
+                                                </span>
+                                                <button
+                                                    v-else
+                                                    type="button"
+                                                    @click="openPickupModal(letter)"
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 border border-teal-300 dark:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                                                    title="Catat serah terima berkas fisik di Tata Usaha"
+                                                >
+                                                    Tandai Diambil
+                                                </button>
+                                            </template>
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4 text-right">
@@ -1018,6 +1112,73 @@ const executeDelete = () => {
                 </div>
             </div>
         </div>
+
+        <!-- MODAL SERAH TERIMA BERKAS FISIK (AMBIL DI TU) -->
+        <Modal :show="showPickupModal" @close="showPickupModal = false" max-width="md">
+            <form @submit.prevent="submitPickup" class="p-6 bg-white dark:bg-slate-900 rounded-2xl space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                            Catat Serah Terima Berkas Fisik
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                            {{ pickupTarget?.letter_type?.name }} {{ pickupTarget?.letter_number ? `(${pickupTarget.letter_number})` : '' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Nama Pengambil Berkas <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            v-model="pickupByName"
+                            type="text"
+                            required
+                            placeholder="Nama mahasiswa atau perwakilan pengambil"
+                            class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Catatan Serah Terima (Opsional)
+                        </label>
+                        <textarea
+                            v-model="pickupNoteInput"
+                            rows="2"
+                            placeholder="Contoh: Diambil oleh rekan sekelas / perwakilan"
+                            class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600"
+                        ></textarea>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        Petugas TU & waktu pengambilan akan dicatat otomatis saat disimpan.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                        type="button"
+                        @click="showPickupModal = false"
+                        class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="submit"
+                        :disabled="isSubmittingPickup || !pickupByName.trim()"
+                        class="px-5 py-2 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition disabled:opacity-50"
+                    >
+                        {{ isSubmittingPickup ? 'Menyimpan...' : 'Simpan Serah Terima' }}
+                    </button>
+                </div>
+            </form>
+        </Modal>
     </AuthenticatedLayout>
 </template>
 

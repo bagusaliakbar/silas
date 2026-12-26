@@ -4,6 +4,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Modal from '@/Components/Modal.vue';
 import { useToast } from '@/Composables/useToast';
+import { formatDateTime } from '@/Composables/useDateFormat';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const toast = useToast();
@@ -59,6 +60,55 @@ const showSignModal = ref(false);
 const showRejectModal = ref(false);
 const showChangeSignerModal = ref(false);
 const showManualUploadModal = ref(false);
+const showPickupModal = ref(false);
+const pickupByName = ref(props.letter?.student_name || '');
+const pickupNoteInput = ref(props.letter?.pickup_note || '');
+const isSubmittingPickup = ref(false);
+
+const openPickupModal = () => {
+    pickupByName.value = props.letter?.picked_up_by_name || props.letter?.student_name || '';
+    pickupNoteInput.value = props.letter?.pickup_note || '';
+    showPickupModal.value = true;
+};
+
+const submitPickup = () => {
+    if (!pickupByName.value.trim()) {
+        toast.error('Nama pengambil berkas wajib diisi.');
+        return;
+    }
+
+    isSubmittingPickup.value = true;
+    router.patch(
+        route('letters.mark-picked-up', props.letter.uuid),
+        {
+            picked_up_by_name: pickupByName.value.trim(),
+            pickup_note: pickupNoteInput.value.trim() || null,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                showPickupModal.value = false;
+            },
+            onFinish: () => {
+                isSubmittingPickup.value = false;
+            },
+        }
+    );
+};
+
+const undoPickup = () => {
+    isSubmittingPickup.value = true;
+    router.patch(
+        route('letters.mark-picked-up', props.letter.uuid),
+        { undo: true },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                isSubmittingPickup.value = false;
+            },
+        }
+    );
+};
 
 const manualUploadType = ref('drive'); // 'drive' or 'file'
 const manualUploadForm = useForm({
@@ -815,6 +865,84 @@ onMounted(() => {
                                 </div>
                             </div>
                         </div>
+
+                        <!-- PHYSICAL PICKUP TRACKING (CETAK FAKULTAS) -->
+                        <div
+                            v-if="letter.status === 'signed' && !letter.can_download_pdf"
+                            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                    </svg>
+                                    Serah Terima Berkas Fisik (TU)
+                                </h4>
+                                <span
+                                    v-if="letter.picked_up_at"
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                                >
+                                    ✓ Sudah Diambil
+                                </span>
+                                <span
+                                    v-else
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                                >
+                                    Menunggu Diambil
+                                </span>
+                            </div>
+
+                            <div v-if="letter.picked_up_at" class="space-y-2 text-xs">
+                                <div>
+                                    <div class="text-slate-400 text-[10px]">Waktu Ambil:</div>
+                                    <div class="font-semibold text-slate-800 dark:text-slate-200">
+                                        {{ formatDateTime(letter.picked_up_at) }} WIB
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-400 text-[10px]">Nama Pengambil:</div>
+                                    <div class="font-bold text-slate-900 dark:text-white">
+                                        {{ letter.picked_up_by_name }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-400 text-[10px]">Petugas TU:</div>
+                                    <div class="font-medium text-slate-700 dark:text-slate-300">
+                                        {{ letter.picked_up_officer_name || '-' }}
+                                    </div>
+                                </div>
+                                <div v-if="letter.pickup_note">
+                                    <div class="text-slate-400 text-[10px]">Catatan:</div>
+                                    <div class="text-slate-600 dark:text-slate-300">{{ letter.pickup_note }}</div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                                    <button
+                                        type="button"
+                                        @click="undoPickup"
+                                        :disabled="isSubmittingPickup"
+                                        class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50"
+                                    >
+                                        Batalkan Status Ambil
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div v-else class="space-y-3 text-xs">
+                                <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+                                    Berkas surat ini berstatus <strong>Cetak Fakultas</strong>. Catat serah terima saat mahasiswa/perwakilan mengambil dokumen fisik di Tata Usaha.
+                                </p>
+                                <button
+                                    type="button"
+                                    @click="openPickupModal"
+                                    class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-xs transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span>Tandai Sudah Diambil</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1099,6 +1227,73 @@ onMounted(() => {
                     </div>
                 </form>
             </div>
+        </Modal>
+
+        <!-- MODAL SERAH TERIMA BERKAS FISIK (AMBIL DI TU) -->
+        <Modal :show="showPickupModal" @close="showPickupModal = false" max-width="md">
+            <form @submit.prevent="submitPickup" class="p-6 bg-white dark:bg-slate-900 rounded-2xl space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                            Catat Serah Terima Berkas Fisik
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            {{ letter.letter_type?.name }} {{ letter.letter_number ? `(${letter.letter_number})` : '' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Nama Pengambil Berkas <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            v-model="pickupByName"
+                            type="text"
+                            required
+                            placeholder="Nama mahasiswa atau perwakilan pengambil"
+                            class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Catatan Serah Terima (Opsional)
+                        </label>
+                        <textarea
+                            v-model="pickupNoteInput"
+                            rows="2"
+                            placeholder="Contoh: Diambil oleh teman sekelas dengan surat kuasa / KTM"
+                            class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600"
+                        ></textarea>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        Petugas TU & waktu pengambilan akan dicatat otomatis saat disimpan.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                        type="button"
+                        @click="showPickupModal = false"
+                        class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="submit"
+                        :disabled="isSubmittingPickup || !pickupByName.trim()"
+                        class="px-5 py-2 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition disabled:opacity-50"
+                    >
+                        {{ isSubmittingPickup ? 'Menyimpan...' : 'Simpan Serah Terima' }}
+                    </button>
+                </div>
+            </form>
         </Modal>
     </AuthenticatedLayout>
 </template>

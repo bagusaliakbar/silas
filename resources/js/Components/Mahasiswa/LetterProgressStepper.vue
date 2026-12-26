@@ -216,7 +216,7 @@ const stepperState = computed(() => {
                         class="text-[11px] mt-0.5"
                         :class="stepperState.step4 === 'done' ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'"
                     >
-                        {{ letter.status === 'signed' ? (letter.can_download_pdf ? 'Siap Diunduh' : 'Ambil di Fakultas') : 'Menunggu Penyelesaian' }}
+                        {{ letter.status === 'signed' ? (letter.can_download_pdf ? 'Siap Diunduh' : (letter.picked_up_at ? 'Berkas Sudah Diambil' : 'Ambil di TU Fakultas')) : 'Menunggu Penyelesaian' }}
                     </div>
                 </div>
             </div>

@@ -103,6 +103,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/letters/{letter:uuid}', [LetterController::class, 'show'])->name('letters.show');
     Route::patch('/letters/{letter:uuid}/signer', [LetterController::class, 'updateSigner'])->name('letters.update-signer');
     Route::patch('/letters/{letter:uuid}/toggle-download', [LetterController::class, 'toggleDownload'])->name('letters.toggle-download');
+    Route::patch('/letters/{letter:uuid}/mark-picked-up', [LetterController::class, 'markPickedUp'])->name('letters.mark-picked-up');
     Route::post('/letters/{letter:uuid}/upload-manual-signed', [LetterController::class, 'uploadManualSigned'])->name('letters.upload-manual-signed');
     Route::post('/letters/{letter:uuid}/sign', [LetterController::class, 'sign'])->name('letters.sign');
     Route::post('/letters/{letter:uuid}/reject', [LetterController::class, 'reject'])->name('letters.reject');

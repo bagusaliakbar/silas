@@ -929,3 +929,116 @@ test('admin dashboard returns unread student letter queue capped at 5', function
             )
         );
 });
+
+test('admin can record and undo physical pickup tracking and filter pending pickups', function () {
+    $admin = User::factory()->create([
+        'name' => 'Petugas TU Fakultas',
+        'role' => 'admin',
+    ]);
+    $student = User::factory()->create([
+        'name' => 'Budi Santoso',
+        'role' => 'mahasiswa',
+        'npm' => 'D1A260950',
+    ]);
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
+
+    $letter = LetterRequest::create([
+        'user_id' => $student->id,
+        'letter_type_id' => $letterType->id,
+        'letter_number' => '010/PD.1.2/FIK-US/XII/2026',
+        'student_name' => $student->name,
+        'npm' => $student->npm,
+        'study_program' => 'Sistem Informasi',
+        'semester' => 3,
+        'academic_year' => '2026/2027',
+        'status' => 'signed',
+        'can_download_pdf' => false,
+        'signed_at' => now(),
+    ]);
+
+    // Pending pickup filter returns the letter and count
+    $this->actingAs($admin)
+        ->get(route('letters.index', ['pickup_status' => 'pending']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('stats.pending_pickup_count', 1)
+            ->has('letters.data', 1)
+            ->where('letters.data.0.uuid', $letter->uuid)
+        );
+
+    // Record pickup
+    $this->actingAs($admin)
+        ->patch(route('letters.mark-picked-up', $letter->uuid), [
+            'picked_up_by_name' => 'Rina (Perwakilan)',
+            'pickup_note' => 'Diambil membawa KTM asli',
+        ])
+        ->assertRedirect();
+
+    $letter->refresh();
+    expect($letter->picked_up_at)->not->toBeNull()
+        ->and($letter->picked_up_by_name)->toBe('Rina (Perwakilan)')
+        ->and($letter->picked_up_officer_id)->toBe($admin->id)
+        ->and($letter->picked_up_officer_name)->toBe('Petugas TU Fakultas')
+        ->and($letter->pickup_note)->toBe('Diambil membawa KTM asli');
+
+    // Pending pickup filter is now empty; picked_up filter returns the letter
+    $this->actingAs($admin)
+        ->get(route('letters.index', ['pickup_status' => 'pending']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('stats.pending_pickup_count', 0)
+            ->has('letters.data', 0)
+        );
+
+    $this->actingAs($admin)
+        ->get(route('letters.index', ['pickup_status' => 'picked_up']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('letters.data', 1)
+        );
+
+    // Undo pickup
+    $this->actingAs($admin)
+        ->patch(route('letters.mark-picked-up', $letter->uuid), [
+            'undo' => true,
+        ])
+        ->assertRedirect();
+
+    $letter->refresh();
+    expect($letter->picked_up_at)->toBeNull()
+        ->and($letter->picked_up_by_name)->toBeNull()
+        ->and($letter->picked_up_officer_id)->toBeNull()
+        ->and($letter->picked_up_officer_name)->toBeNull();
+});
+
+test('mahasiswa cannot mark letter as picked up', function () {
+    $student = User::factory()->create([
+        'name' => 'Mahasiswa Biasa',
+        'role' => 'mahasiswa',
+        'npm' => 'D1A260951',
+        'phone' => '081234567891',
+        'birth_place' => 'Subang',
+        'birth_date' => '2005-05-10',
+        'address' => 'Jl. Arif Rahman Hakim No. 8 Subang',
+    ]);
+    $letterType = LetterType::where('code', 'keterangan_kuliah_non_pns')->first();
+
+    $letter = LetterRequest::create([
+        'user_id' => $student->id,
+        'letter_type_id' => $letterType->id,
+        'student_name' => $student->name,
+        'npm' => $student->npm,
+        'study_program' => 'Sistem Informasi',
+        'semester' => 3,
+        'academic_year' => '2026/2027',
+        'status' => 'signed',
+        'can_download_pdf' => false,
+        'signed_at' => now(),
+    ]);
+
+    $this->actingAs($student)
+        ->patch(route('letters.mark-picked-up', $letter->uuid), [
+            'picked_up_by_name' => 'Sendiri',
+        ])
+        ->assertForbidden();
+});

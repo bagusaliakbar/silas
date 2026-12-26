@@ -36,6 +36,10 @@ class LetterRequest extends Model
         'manual_drive_link',
         'can_download_pdf',
         'pickup_note',
+        'picked_up_at',
+        'picked_up_by_name',
+        'picked_up_officer_id',
+        'picked_up_officer_name',
         'rejection_reason',
         'signer_name',
         'signer_title',
@@ -51,6 +55,7 @@ class LetterRequest extends Model
             'extra_data' => 'array',
             'signed_at' => 'datetime',
             'admin_viewed_at' => 'datetime',
+            'picked_up_at' => 'datetime',
         ];
     }
 
@@ -95,6 +100,11 @@ class LetterRequest extends Model
     public function archive(): HasOne
     {
         return $this->hasOne(Archive::class, 'letter_request_id');
+    }
+
+    public function pickedUpOfficer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'picked_up_officer_id');
     }
 
     public function isSigned(): bool

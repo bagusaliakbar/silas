@@ -437,9 +437,18 @@ const deleteLetter = () => {
 
                         <!-- CARD FOOTER: DETAILS & ACTION BUTTONS -->
                         <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-                            <div class="text-slate-600 dark:text-slate-400">
-                                <span class="font-medium text-slate-500">Keperluan:</span>
-                                <span class="ms-1 font-semibold text-slate-800 dark:text-slate-200">{{ letter.purpose || '-' }}</span>
+                            <div class="text-slate-600 dark:text-slate-400 space-y-1">
+                                <div>
+                                    <span class="font-medium text-slate-500">Keperluan:</span>
+                                    <span class="ms-1 font-semibold text-slate-800 dark:text-slate-200">{{ letter.purpose || '-' }}</span>
+                                </div>
+                                <div
+                                    v-if="letter.status === 'signed' && !letter.can_download_pdf && letter.picked_up_at"
+                                    class="text-[11px] text-emerald-700 dark:text-emerald-400"
+                                >
+                                    Diambil: <strong>{{ formatDateTime(letter.picked_up_at) }} WIB</strong> oleh <strong>{{ letter.picked_up_by_name }}</strong>
+                                    <span v-if="letter.picked_up_officer_name"> (Petugas TU: {{ letter.picked_up_officer_name }})</span>
+                                </div>
                             </div>
 
                             <!-- Action Buttons Group -->
@@ -477,6 +486,16 @@ const deleteLetter = () => {
                                     </template>
 
                                     <!-- Default: Dicetak oleh Fakultas -->
+                                    <div
+                                        v-else-if="letter.picked_up_at"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800"
+                                        :title="`Diambil oleh ${letter.picked_up_by_name} pada ${formatDateTime(letter.picked_up_at)} WIB${letter.picked_up_officer_name ? ` • Petugas TU: ${letter.picked_up_officer_name}` : ''}`"
+                                    >
+                                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span>Berkas Sudah Diambil</span>
+                                    </div>
                                     <div
                                         v-else
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800"
@@ -634,6 +653,16 @@ const deleteLetter = () => {
                                                         </a>
                                                     </template>
                                                     <span
+                                                        v-else-if="letter.picked_up_at"
+                                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800"
+                                                        :title="`Diambil oleh ${letter.picked_up_by_name} pada ${formatDateTime(letter.picked_up_at)} WIB${letter.picked_up_officer_name ? ` • Petugas TU: ${letter.picked_up_officer_name}` : ''}`"
+                                                    >
+                                                        <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                        </svg>
+                                                        Berkas Sudah Diambil
+                                                    </span>
+                                                    <span
                                                         v-else
                                                         class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800"
                                                         :title="letter.pickup_note || 'Surat dicetak oleh Fakultas. Silakan ambil berkas fisik di Tata Usaha Fakultas.'"
@@ -691,7 +720,7 @@ const deleteLetter = () => {
                                                         {{ letter.status === 'signed' ? '✓' : '○' }}
                                                     </span>
                                                     <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">4. Surat Selesai</div>
-                                                    <div class="text-[10px] text-slate-400">{{ letter.status === 'signed' ? (letter.can_download_pdf ? 'Siap Diunduh' : 'Ambil di TU Fakultas') : 'Menunggu' }}</div>
+                                                    <div class="text-[10px] text-slate-400">{{ letter.status === 'signed' ? (letter.can_download_pdf ? 'Siap Diunduh' : (letter.picked_up_at ? 'Berkas Sudah Diambil' : 'Ambil di TU Fakultas')) : 'Menunggu' }}</div>
                                                 </div>
                                             </div>
 
