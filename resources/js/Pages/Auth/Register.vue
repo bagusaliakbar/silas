@@ -5,7 +5,6 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
@@ -34,8 +33,8 @@ const submit = () => {
         <div class="w-full max-w-xl mx-auto py-4 sm:py-8">
             <div class="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-7 sm:p-10 shadow-xl flex flex-col justify-between">
                 <div>
-                    <!-- Embedded Brand & Theme Header -->
-                    <div class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
+                    <!-- Embedded Brand Header -->
+                    <div class="flex items-center justify-center pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
                         <Link :href="route('login')" class="flex items-center gap-3 group">
                             <img
                                 src="/images/logos/universitas-subang.png"
@@ -51,7 +50,6 @@ const submit = () => {
                                 </span>
                             </div>
                         </Link>
-                        <ThemeToggle />
                     </div>
 
                     <div class="mb-6">

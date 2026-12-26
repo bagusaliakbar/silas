@@ -58,6 +58,7 @@ defineProps({
                     <span>Sistem Informasi Layanan Surat</span>
                     <span>•</span>
                     <span>SILAS v1.0</span>
+                    <ThemeToggle v-if="hideHeader" />
                 </div>
             </div>
         </footer>
