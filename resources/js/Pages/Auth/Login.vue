@@ -103,21 +103,19 @@ const submit = () => {
 
                     <div class="relative z-10">
                         <!-- Embedded Brand Header -->
-                        <div class="flex items-center justify-center pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
-                            <Link :href="route('login')" class="flex items-center gap-3 group">
+                        <div class="flex flex-col items-center text-center pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
+                            <Link :href="route('login')" class="flex flex-col items-center group">
                                 <img
                                     src="/images/logos/universitas-subang.png"
                                     alt="Logo Universitas Subang"
-                                    class="h-10 w-auto object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
+                                    class="h-16 sm:h-20 w-auto object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
                                 />
-                                <div class="flex flex-col text-left">
-                                    <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white leading-tight">
-                                        S I L A S
-                                    </span>
-                                    <span class="text-[12px] font-extrabold tracking-wider uppercase text-amber-600 dark:text-amber-400 leading-none mt-0.5">
-                                        FASILKOM UNSUB
-                                    </span>
-                                </div>
+                                <span class="mt-3 font-black text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white leading-none">
+                                    SILAS
+                                </span>
+                                <span class="mt-1.5 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                                    Fakultas Ilmu Komputer • Universitas Subang
+                                </span>
                             </Link>
                         </div>
 
